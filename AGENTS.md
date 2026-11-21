@@ -38,7 +38,7 @@ O servidor mantém um objeto `gameState` com:
 ```js
 {
   phase: 'lobby' | 'playing' | 'gameover',
-  players: { [socket.id]: { id, nickname, team, role, ready } },
+  players: { [socket.id]: { id, nickname, team, role, ready, sessionId, connected } },
   teams: { red: { spymaster, operatives[] }, blue: { spymaster, operatives[] } },
   turn: 'red' | 'blue',
   gameData: {
@@ -46,7 +46,8 @@ O servidor mantém um objeto `gameState` com:
     scores: { red, blue },
     targetScore,
     clue: { word, number, spymaster },
-    markedCards: [{ cardIndex, team, player }]
+    markedCards: [{ cardIndex, team, player }],
+    lastRevealed: number | null
   }
 }
 ```
@@ -54,13 +55,13 @@ O servidor mantém um objeto `gameState` com:
 ## Eventos Socket.IO
 
 ### Cliente → Servidor
-- `joinGame` - Entra no lobby com nickname
+- `joinGame` - Entra no lobby ou reassume sessão com `nickname` e `sessionId`
 - `setTeam` - Define team (red/blue/neutral) e role (spymaster/operative/observer)
 - `setReady` - Marca pronto para iniciar
-- `startGame` - Inicia o jogo (apenas hosts quando todos prontos)
+- `startGame` - Inicia o jogo quando todos os jogadores dos times estão prontos
 - `giveClue` - Spymaster dá dica
-- `markCard` - Marca carta para discussão
-- `verifyCard` - Operativo verifica carta marcada
+- `markCard` - Spymaster marca carta para discussão antes de enviar a dica
+- `verifyCard` - Operativo do time ativo seleciona e verifica uma carta
 - `passTurn` - Operativo passa a vez
 - `newGame` - Reinicia para lobby
 
@@ -70,17 +71,21 @@ O servidor mantém um objeto `gameState` com:
 
 ## Funcionalidades Implementadas
 
-- Login com apelido único
+- Login com apelido único e sessão vinculada ao apelido
+- Reconexão por até 2 minutos: atualiza o `socket.id` sem perder time, função, prontidão ou estado da partida
 - Lobby com seleção de time/função
 - Sistema de Ready para iniciar
 - Distribuição automática de 25 palavras (9/8/7/1)
 - Visualização diferenciada: Spymaster vê cores secretas, Operativo só vê reveladas
-- Marcação de cartas visível para todo o time
+- Dica pública para todos os jogadores, com palavra, quantidade e Spymaster responsável
+- Interações por turno validadas no cliente e servidor: Spymaster dá uma única dica; Operativos do time ativo verificam ou passam
+- Marcação de cartas visível para todo o time, com alvo numerado e borda na cor da equipe
+- Carta revelada visualmente inativa e destaque temporário para a última carta verificada
 - Turno livre (sem limite de verificações)
 - Condições de vitória/derrota
 - Fundo diferenciado por time
 - "(você)" marcado para o jogador local
-- Info do jogador no topo durante o jogo
+- Info do jogador e faixa "SEU TIME" no topo durante o jogo
 
 ## Palavras Disponíveis
 
@@ -89,10 +94,10 @@ O servidor mantém um objeto `gameState` com:
 ## Bugs/Fixes Conhecidos
 
 1. **Login não aparecia** - Corrigido adicionando verificação se o socket.id está em `state.players`
-2. **Marcações não visíveis** - Corrigido para mostrar marcações de todos do time
-3. **Turno com limite** - Removido limite, turno vai até errar ou passar
-4. **Plano de fundo** - Adicionado fundo diferenciado por time
-5. **Identificação do usuário** - Adicionado "(você)" e info no topo
+2. **Sessão por aba sobrescrevia jogador** - Corrigido vinculando o token de reconexão ao apelido
+3. **Dica e controles fora do turno** - Corrigido com painel público de dica e bloqueio de ações fora do papel/time ativo
+4. **Marcações não visíveis** - Corrigido para mostrar marcações de todos do time
+5. **Turno com limite** - Removido; o turno vai até errar ou passar
 
 ## Para Desenvolver
 

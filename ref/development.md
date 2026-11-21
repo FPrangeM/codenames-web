@@ -94,6 +94,13 @@ Regras arquiteturais:
 - O sistema deve permitir reatribuição de conexão ao estado já existente  
 - Nunca depender exclusivamente de `socket.id` como identidade permanente  
 
+### Implementação atual
+
+- O cliente cria um token de sessão específico para cada apelido e o mantém no navegador.
+- O evento `joinGame` envia `nickname` e `sessionId`; o servidor só reassocia uma sessão quando ambos correspondem ao jogador existente.
+- Ao reconectar, o servidor substitui as referências do `socket.id` nas equipes, preservando Spymaster, Operativos, prontidão e partida em andamento.
+- Em desconexões, o jogador fica reservado por 2 minutos. O `sessionId` é interno e removido do estado público enviado aos clientes.
+
 
 ---
 
@@ -168,10 +175,11 @@ Mas não implementar isso agora.
 
 # 🎨 Interface
 
-- Interface mínima funcional  
+- Identidade visual inspirada nas referências em `ref/Images/Proposta`, com painéis elevados, cores de equipe e cartas horizontais
 - Atualizar UI sempre que receber `updateGameState`  
-- Renderização simples baseada no estado atual  
-- Sem necessidade de design avançado  
+- Renderização simples baseada no estado atual e nos controles autorizados para o papel/turno do jogador
+- Dica pública em painel destacado; ações indisponíveis ficam visualmente bloqueadas e explicadas
+- Marcações usam alvo numerado/borda de time; cartas reveladas ficam inativas e a última verificação recebe destaque temporário
 
 
 ---

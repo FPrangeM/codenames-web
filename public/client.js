@@ -3,6 +3,22 @@ const socket = io();
 let myPlayerId = null;
 let selectedCardIndex = null;
 let currentState = null;
+let lastSeenRevealedIndex = null;
+const SESSION_KEY = 'codenames-session-id';
+const NICKNAME_KEY = 'codenames-nickname';
+
+function getSessionId(nickname) {
+  const nicknameKey = nickname.trim().toLocaleLowerCase('pt-BR');
+  const storageKey = `${SESSION_KEY}:${nicknameKey}`;
+  let sessionId = localStorage.getItem(storageKey);
+
+  if (!sessionId) {
+    sessionId = window.crypto?.randomUUID?.() || `${Date.now()}-${Math.random()}`;
+    localStorage.setItem(storageKey, sessionId);
+  }
+
+  return sessionId;
+}
 
 const screens = {
   login: document.getElementById('login-screen'),
@@ -29,6 +45,8 @@ const giveClueBtn = document.getElementById('give-clue-btn');
 const verifyBtn = document.getElementById('verify-btn');
 const passBtn = document.getElementById('pass-btn');
 const guessInfo = document.getElementById('guess-info');
+const operativeInstructions = document.querySelector('.instructions');
+const spymasterStatus = document.getElementById('spymaster-status');
 
 const gameBoard = document.getElementById('game-board');
 const clueArea = document.getElementById('clue-area');
@@ -89,7 +107,8 @@ function joinGame() {
     return;
   }
   
-  socket.emit('joinGame', { nickname });
+  sessionStorage.setItem(NICKNAME_KEY, nickname);
+  socket.emit('joinGame', { nickname, sessionId: getSessionId(nickname) });
 }
 
 function selectTeamRole(team, role) {
@@ -138,6 +157,7 @@ function newGame() {
 
 socket.on('connect', () => {
   console.log('Connected to server');
+  nicknameInput.value = sessionStorage.getItem(NICKNAME_KEY) || '';
   showScreen('login');
 });
 
@@ -216,8 +236,10 @@ function renderLobby(state) {
     const player = state.players[socket.id];
     
     btn.classList.remove('selected');
+    btn.style.background = '';
     if (player && player.team === team && player.role === role) {
       btn.classList.add('selected');
+      btn.style.background = team === 'red' ? '#d82026' : team === 'blue' ? '#1767ce' : '#435274';
     }
   });
 
@@ -260,8 +282,9 @@ function renderGame(state) {
   if (myPlayer) {
     const teamName = myPlayer.team === 'red' ? 'Vermelho' : myPlayer.team === 'blue' ? 'Azul' : 'Observador';
     const roleName = myPlayer.role === 'spymaster' ? 'Spymaster' : myPlayer.role === 'operative' ? 'Operativo' : 'Observador';
-    playerInfo.textContent = `Você: ${myPlayer.nickname} | Time: ${teamName} | ${roleName}`;
+    playerInfo.textContent = `${teamName} · ${myPlayer.nickname} · ${roleName}`;
     playerInfo.className = `player-info player-${myPlayer.team}`;
+    gameScreen.dataset.team = myPlayer.team;
   }
 
   redScoreEl.textContent = state.gameData.scores.red;
@@ -272,26 +295,47 @@ function renderGame(state) {
     clueNumber.textContent = `: ${state.gameData.clue.number}`;
     clueSpymaster.textContent = `Dica do Spymaster ${state.gameData.clue.spymaster}`;
   } else {
-    clueWord.textContent = '---';
+    clueWord.textContent = 'Aguardando dica';
     clueNumber.textContent = '';
-    clueSpymaster.textContent = '';
+    clueSpymaster.textContent = `O Spymaster do Time ${state.turn === 'red' ? 'Vermelho' : 'Azul'} está preparando a dica.`;
   }
 
   if (myPlayer) {
+    const turnTeamName = state.turn === 'red' ? 'Vermelho' : 'Azul';
+    const isMyTeamTurn = state.turn === myPlayer.team;
+    const hasClue = Boolean(state.gameData.clue);
+    const gameIsActive = state.phase === 'playing';
+
     if (myPlayer.role === 'spymaster') {
+      const canGiveClue = gameIsActive && isMyTeamTurn && !hasClue;
       spymasterControls.classList.remove('hidden');
       operativeControls.classList.add('hidden');
+      clueInput.disabled = !canGiveClue;
+      clueNumberInput.disabled = !canGiveClue;
+      giveClueBtn.disabled = !canGiveClue;
+      spymasterStatus.textContent = canGiveClue
+        ? 'Seu turno: envie uma dica para seu time.'
+        : !gameIsActive
+          ? 'A partida foi encerrada.'
+          : !isMyTeamTurn
+            ? `Aguarde o turno do Time ${turnTeamName}.`
+            : 'Sua dica está em jogo. Aguarde os Operativos.';
     } else if (myPlayer.role === 'operative') {
+      const canGuess = gameIsActive && isMyTeamTurn && hasClue;
       spymasterControls.classList.add('hidden');
       operativeControls.classList.remove('hidden');
-      
-      if (state.turn === myPlayer.team && state.gameData.clue) {
-        guessInfo.textContent = `Dica: ${state.gameData.clue.word} (${state.gameData.clue.number}) - Acerte quantas quiser!`;
-      } else if (state.turn !== myPlayer.team) {
-        guessInfo.textContent = 'Aguarde o turno do seu time';
-      } else {
-        guessInfo.textContent = 'Aguarde a dica do Spymaster';
-      }
+      verifyBtn.disabled = !canGuess || selectedCardIndex === null;
+      passBtn.disabled = !canGuess;
+      operativeInstructions.textContent = canGuess
+        ? 'Seu turno: selecione uma carta e clique em Verificar.'
+        : !gameIsActive
+          ? 'A partida foi encerrada.'
+          : !isMyTeamTurn
+            ? `Aguarde o turno do Time ${turnTeamName}.`
+            : 'Aguarde a dica do seu Spymaster.';
+      guessInfo.textContent = canGuess
+        ? `Dica ativa: ${state.gameData.clue.word} (${state.gameData.clue.number})`
+        : '';
     } else {
       spymasterControls.classList.add('hidden');
       operativeControls.classList.add('hidden');
@@ -333,15 +377,23 @@ function renderBoard(state) {
     }
     
     const myTeam = myPlayer?.team;
-    const hasTeamMark = markedCards.filter(m => m.cardIndex === index && m.team === myTeam && myTeam && myTeam !== 'neutral');
-    const hasAnyMark = markedCards.filter(m => m.cardIndex === index && myTeam === 'neutral');
+    const visibleMarks = markedCards.filter(mark =>
+      mark.cardIndex === index && (myTeam === 'neutral' || mark.team === myTeam)
+    );
     
-    if (hasTeamMark.length > 0 && !card.revealed) {
-      cardEl.classList.add('marked', `marked-${myTeam}`);
-    } else if (hasAnyMark.length > 0 && !card.revealed) {
-      hasAnyMark.forEach(m => {
-        cardEl.classList.add('marked', `marked-${m.team}`);
+    if (visibleMarks.length > 0 && !card.revealed) {
+      visibleMarks.forEach(mark => {
+        cardEl.classList.add('marked', `marked-${mark.team}`);
+        const marker = document.createElement('span');
+        marker.className = `card-marker marker-${mark.team}`;
+        marker.textContent = markedCards.indexOf(mark) + 1;
+        marker.setAttribute('aria-label', `Carta marcada pelo Time ${mark.team === 'red' ? 'Vermelho' : 'Azul'}`);
+        cardEl.appendChild(marker);
       });
+    }
+
+    if (card.revealed && state.gameData.lastRevealed === index && lastSeenRevealedIndex !== index) {
+      cardEl.classList.add('latest-revealed');
     }
     
     if (selectedCardIndex === index) {
@@ -349,6 +401,7 @@ function renderBoard(state) {
     }
     
     const isMyTurn = myPlayer && myPlayer.role === 'operative' && state.turn === myPlayer.team && state.gameData.clue;
+    const canMarkCard = myPlayer && myPlayer.role === 'spymaster' && state.turn === myPlayer.team && !state.gameData.clue;
     
     if (!card.revealed && isMyTurn) {
       cardEl.addEventListener('click', () => {
@@ -356,14 +409,18 @@ function renderBoard(state) {
         verifyBtn.disabled = false;
         renderBoard(state);
       });
-    } else if (myPlayer && myPlayer.role === 'spymaster' && !card.revealed) {
+    } else if (!card.revealed && canMarkCard) {
       cardEl.addEventListener('click', () => {
         socket.emit('markCard', { cardIndex: index });
       });
+    } else if (!card.revealed) {
+      cardEl.classList.add('disabled');
     }
     
     gameBoard.appendChild(cardEl);
   });
+
+  lastSeenRevealedIndex = state.gameData.lastRevealed ?? null;
 }
 
 function showGameOver(state) {

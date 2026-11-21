@@ -83,6 +83,8 @@ Regras da dica:
 - Não pode estar na grade
 - Deve se relacionar com o número indicado
 - Não pode se relacionar com palavras rivais ou assassina
+- A dica ativa é exibida para todos: palavra, número e nome do Spymaster que a enviou
+- Só o Spymaster do time ativo pode enviar a dica; não é permitido substituí-la enquanto os Operativos não encerrarem o turno
 
 ---
 
@@ -90,6 +92,7 @@ Regras da dica:
 
 - Spymaster não pode falar
 - Time decide quais palavras clicar
+- Antes de enviar a dica, o Spymaster pode marcar cartas para discussão; a marcação aparece para seu time com um alvo numerado
 
 ---
 
@@ -97,9 +100,11 @@ Regras da dica:
 
 Podem clicar:
 
-- Marcar (selecionar) carta por vez (o proprio time vizualiza cartas marcadas).
-- Escolher "Verfificar" a carta marcada.
+- Selecionar uma carta por vez para verificar.
+- Confirmar com "Verificar" a carta selecionada.
 - Ou pular a vez.
+
+Enquanto uma equipe joga, os controles do outro time permanecem bloqueados e exibem uma mensagem de espera. Os Spymasters só voltam a receber campos ativos no início do turno do próprio time.
 
 ---
 
@@ -155,8 +160,8 @@ Spymaster:
 
 Operativos clicam:
 
-- Clicam (Marcam) a carta Cão → Verificam → acerto
-- Clicam (Marcam) a carta Casa → Verificam → acerto
+- Selecionam a carta Cão → Verificam → acerto
+- Selecionam a carta Casa → Verificam → acerto
 - Param (pulam a vez)
 
 Passa vez.
@@ -170,9 +175,9 @@ Spymaster:
 
 Operativos:
 
-- Clicam (Marcam) a carta Mesa → Verificam → acerto
-- Clicam (Marcam) a carta Lua, desistem e clicam na carta Livro → Verificam → acerto
-- Clicam (Marcam) a carta Lua → Verificam → Assassina
+- Selecionam a carta Mesa → Verificam → acerto
+- Selecionam a carta Lua, desistem e clicam na carta Livro → Verificam → acerto
+- Selecionam a carta Lua → Verificam → Assassina
 
 Azul perde imediatamente.  
 Vermelho vence.
@@ -197,8 +202,10 @@ Vermelho vence.
 ### 1️⃣ Tela Inicial
 
 - Input para apelido (obrigatório)
-- Checagem simples de nome único
+- Checagem simples de nome único e sessão vinculada ao apelido
 - Botão "Entrar no Lobby"
+
+Em refresh ou queda breve de conexão, usar o mesmo apelido reassocia o jogador ao papel, time e partida atuais. O servidor reserva o assento por 2 minutos antes de removê-lo.
 
 ---
 
@@ -231,10 +238,13 @@ Regras:
 
 Spymasters:
 - Visualizam chave secreta pelas suas bordas coloridas (o conteudo da carta se colore conforme os operadores "Verificam")
+- Visualizam marcações do próprio time como alvo numerado e borda colorida, sem perder a leitura da chave secreta
 
 Operativo:
 - Visualiza grade neutra
 - Vizualiza as cores reais apenas das cartas Reveladas/Verificadas
+
+Cartas reveladas ficam visualmente inativas, com confirmação, e a última carta verificada recebe destaque temporário para todos.
 
 ---
 
@@ -244,6 +254,7 @@ Exibir:
 
 - Indicação clara do turno atual
 - Nome do Spymaster da vez
+- Painel público da dica atual (palavra, número e autor)
 
 Spymaster:
 

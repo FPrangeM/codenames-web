@@ -8,6 +8,8 @@ const server = http.createServer(app);
 const io = new Server(server);
 
 const PORT = 3000;
+const RECONNECT_GRACE_MS = 2 * 60 * 1000;
+const reconnectTimers = new Map();
 
 app.use(express.static(path.join(__dirname, 'public')));
 
@@ -24,21 +26,50 @@ let gameState = {
 io.on('connection', (socket) => {
   console.log(`Client connected: ${socket.id}`);
 
-  socket.emit('updateGameState', gameState);
+  socket.emit('updateGameState', getPublicGameState());
 
   socket.on('joinGame', (data) => {
-    const { nickname } = data;
+    const { nickname, sessionId } = data;
     
     if (!nickname || nickname.trim().length === 0) {
       socket.emit('error', 'Nickname is required');
       return;
     }
 
-    const existingPlayer = Object.values(gameState.players).find(
-      p => p.nickname.toLowerCase() === nickname.toLowerCase()
-    );
+    if (typeof sessionId !== 'string' || sessionId.length < 12) {
+      socket.emit('error', 'Sessão inválida. Atualize a página e tente novamente.');
+      return;
+    }
+
+    const normalizedNickname = nickname.trim().toLocaleLowerCase('pt-BR');
+    const existingPlayer = Object.values(gameState.players).find(p => p.sessionId === sessionId);
 
     if (existingPlayer) {
+      if (existingPlayer.nickname.toLocaleLowerCase('pt-BR') !== normalizedNickname) {
+        socket.emit('error', 'Esta sessão pertence a outro apelido');
+        return;
+      }
+
+      const oldSocketId = existingPlayer.id;
+      const timer = reconnectTimers.get(sessionId);
+      if (timer) clearTimeout(timer);
+      reconnectTimers.delete(sessionId);
+
+      delete gameState.players[oldSocketId];
+      existingPlayer.id = socket.id;
+      existingPlayer.connected = true;
+      gameState.players[socket.id] = existingPlayer;
+      replaceTeamSocketId(oldSocketId, socket.id);
+
+      broadcastGameState();
+      console.log(`${existingPlayer.nickname} reconnected`);
+      return;
+    }
+
+    const nicknameTaken = Object.values(gameState.players).some(
+      p => p.nickname.toLocaleLowerCase('pt-BR') === normalizedNickname
+    );
+    if (nicknameTaken) {
       socket.emit('error', 'Nickname already taken');
       return;
     }
@@ -48,10 +79,12 @@ io.on('connection', (socket) => {
       nickname: nickname.trim(),
       team: null,
       role: null,
-      ready: false
+      ready: false,
+      sessionId,
+      connected: true
     };
 
-    io.emit('updateGameState', gameState);
+    broadcastGameState();
     console.log(`${nickname} joined the game`);
   });
 
@@ -64,7 +97,7 @@ io.on('connection', (socket) => {
     if (team === 'neutral') {
       player.team = 'neutral';
       player.role = 'observer';
-      io.emit('updateGameState', gameState);
+      broadcastGameState();
       return;
     }
 
@@ -103,7 +136,7 @@ io.on('connection', (socket) => {
       }
     }
 
-    io.emit('updateGameState', gameState);
+    broadcastGameState();
   });
 
   socket.on('setReady', (data) => {
@@ -113,7 +146,7 @@ io.on('connection', (socket) => {
     if (!player || !player.team || !player.role) return;
 
     player.ready = ready;
-    io.emit('updateGameState', gameState);
+    broadcastGameState();
   });
 
   socket.on('startGame', () => {
@@ -142,7 +175,7 @@ io.on('connection', (socket) => {
     }
 
     startNewGame();
-    io.emit('updateGameState', gameState);
+    broadcastGameState();
   });
 
   socket.on('giveClue', (data) => {
@@ -150,6 +183,10 @@ io.on('connection', (socket) => {
     if (!player || player.role !== 'spymaster') return;
     if (gameState.phase !== 'playing') return;
     if (gameState.turn !== player.team) return;
+    if (gameState.gameData.clue) {
+      socket.emit('error', 'A dica atual ainda está em jogo');
+      return;
+    }
 
     const { word, number } = data;
     if (!word || typeof number !== 'number' || number < 1) return;
@@ -168,12 +205,12 @@ io.on('connection', (socket) => {
     };
     gameState.gameData.guessesLeft = number;
 
-    io.emit('updateGameState', gameState);
+    broadcastGameState();
   });
 
   socket.on('markCard', (data) => {
     const player = gameState.players[socket.id];
-    if (!player || player.role !== 'operative') return;
+    if (!player || player.role !== 'spymaster') return;
     if (gameState.phase !== 'playing') return;
     if (gameState.turn !== player.team) return;
 
@@ -198,7 +235,7 @@ io.on('connection', (socket) => {
       });
     }
 
-    io.emit('updateGameState', gameState);
+    broadcastGameState();
   });
 
   socket.on('verifyCard', (data) => {
@@ -215,6 +252,7 @@ io.on('connection', (socket) => {
     if (card.revealed) return;
 
     card.revealed = true;
+    gameState.gameData.lastRevealed = cardIndex;
 
     if (gameState.gameData.markedCards) {
       gameState.gameData.markedCards = gameState.gameData.markedCards.filter(m => m.cardIndex !== cardIndex);
@@ -244,7 +282,7 @@ io.on('connection', (socket) => {
       endTurn();
     }
 
-    io.emit('updateGameState', gameState);
+    broadcastGameState();
   });
 
   socket.on('passTurn', () => {
@@ -252,9 +290,10 @@ io.on('connection', (socket) => {
     if (!player || player.role !== 'operative') return;
     if (gameState.phase !== 'playing') return;
     if (gameState.turn !== player.team) return;
+    if (!gameState.gameData.clue) return;
 
     endTurn();
-    io.emit('updateGameState', gameState);
+    broadcastGameState();
   });
 
   socket.on('newGame', () => {
@@ -274,34 +313,67 @@ io.on('connection', (socket) => {
       p.ready = false;
     });
 
-    io.emit('updateGameState', gameState);
+    broadcastGameState();
   });
 
   socket.on('disconnect', () => {
     console.log(`Client disconnected: ${socket.id}`);
-    
     const player = gameState.players[socket.id];
     if (player) {
-      if (player.team === 'red') {
-        if (player.role === 'spymaster') {
-          gameState.teams.red.spymaster = null;
-        } else if (player.role === 'operative') {
-          gameState.teams.red.operatives = gameState.teams.red.operatives.filter(id => id !== socket.id);
+      player.connected = false;
+      const timer = setTimeout(() => {
+        const disconnectedPlayer = gameState.players[socket.id];
+        if (disconnectedPlayer && !disconnectedPlayer.connected) {
+          removePlayer(socket.id);
+          broadcastGameState();
+          console.log(`${disconnectedPlayer.nickname} session expired`);
         }
-      } else if (player.team === 'blue') {
-        if (player.role === 'spymaster') {
-          gameState.teams.blue.spymaster = null;
-        } else if (player.role === 'operative') {
-          gameState.teams.blue.operatives = gameState.teams.blue.operatives.filter(id => id !== socket.id);
-        }
-      }
-
-      delete gameState.players[socket.id];
+      }, RECONNECT_GRACE_MS);
+      reconnectTimers.set(player.sessionId, timer);
     }
 
-    io.emit('updateGameState', gameState);
+    broadcastGameState();
   });
 });
+
+function replaceTeamSocketId(oldSocketId, newSocketId) {
+  ['red', 'blue'].forEach(team => {
+    if (gameState.teams[team].spymaster === oldSocketId) {
+      gameState.teams[team].spymaster = newSocketId;
+    }
+    gameState.teams[team].operatives = gameState.teams[team].operatives.map(id =>
+      id === oldSocketId ? newSocketId : id
+    );
+  });
+}
+
+function removePlayer(socketId) {
+  const player = gameState.players[socketId];
+  if (!player) return;
+
+  ['red', 'blue'].forEach(team => {
+    if (gameState.teams[team].spymaster === socketId) {
+      gameState.teams[team].spymaster = null;
+    }
+    gameState.teams[team].operatives = gameState.teams[team].operatives.filter(id => id !== socketId);
+  });
+  const timer = reconnectTimers.get(player.sessionId);
+  if (timer) clearTimeout(timer);
+  reconnectTimers.delete(player.sessionId);
+  delete gameState.players[socketId];
+}
+
+function getPublicGameState() {
+  const players = Object.fromEntries(Object.entries(gameState.players).map(([id, player]) => {
+    const { sessionId, ...publicPlayer } = player;
+    return [id, publicPlayer];
+  }));
+  return { ...gameState, players };
+}
+
+function broadcastGameState() {
+  io.emit('updateGameState', getPublicGameState());
+}
 
 function startNewGame() {
   const words = getRandomWords(25);
@@ -335,7 +407,8 @@ function startNewGame() {
     targetScore: firstTeam === 'red' ? 9 : 8,
     clue: null,
     guessesLeft: 0,
-    markedCards: []
+    markedCards: [],
+    lastRevealed: null
   };
 }
 

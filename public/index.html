@@ -5,12 +5,116 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Codenames</title>
   <link rel="stylesheet" href="style.css">
+  <style>
+    /* Identidade do jogador durante a partida */
+    #game-screen[data-team="red"] .game-player-bar {
+      border: 2px solid #ef4c4c;
+      background: linear-gradient(100deg, #fff5f5, #ffe1e3);
+      box-shadow: 0 6px 16px rgba(213, 41, 49, .24);
+    }
+    #game-screen[data-team="blue"] .game-player-bar {
+      border: 2px solid #2389ee;
+      background: linear-gradient(100deg, #f4faff, #dceeff);
+      box-shadow: 0 6px 16px rgba(20, 116, 220, .24);
+    }
+    #game-screen[data-team="neutral"] .game-player-bar {
+      border: 2px solid #63718e;
+      background: linear-gradient(100deg, #fafbff, #e6eaf3);
+    }
+    #game-screen[data-team="red"] .game-player-bar::before,
+    #game-screen[data-team="blue"] .game-player-bar::before,
+    #game-screen[data-team="neutral"] .game-player-bar::before {
+      content: 'SEU TIME';
+      flex: 0 0 auto;
+      padding: 7px 10px;
+      border-radius: 10px;
+      color: white;
+      font-size: .7rem;
+      font-weight: 900;
+      letter-spacing: .08em;
+    }
+    #game-screen[data-team="red"] .game-player-bar::before { background: #db252b; }
+    #game-screen[data-team="blue"] .game-player-bar::before { background: #147ce0; }
+    #game-screen[data-team="neutral"] .game-player-bar::before { background: #53617d; }
+    .player-info.player-red { color: #b71922; }
+    .player-info.player-blue { color: #075bb7; }
+    .player-info.player-neutral { color: #3e4d6d; }
+    #game-screen[data-team="red"] .game-brand-mark { box-shadow: 0 0 0 5px rgba(229, 45, 48, .22); }
+    #game-screen[data-team="blue"] .game-brand-mark { box-shadow: 0 0 0 5px rgba(23, 135, 237, .22); }
+    .clue-area {
+      display: block;
+      max-width: 480px;
+      margin: 0 auto 16px;
+      padding: 10px 20px;
+      border: 1px solid rgba(255, 255, 255, .9);
+      border-radius: 18px;
+      text-align: center;
+      background: rgba(255, 255, 255, .72);
+      box-shadow: 0 4px 12px rgba(28, 46, 94, .12);
+    }
+    .clue-display { font-size: 1.35rem; font-weight: 900; color: #102d63; }
+    .clue-number { color: #137be1; }
+    .clue-spymaster, .turn-status { margin-top: 3px; color: #536485; font-size: .84rem; font-weight: 700; }
+    .turn-status { min-height: 1.25rem; margin-bottom: 8px; text-align: center; }
+    .clue-form input:disabled, .clue-form button:disabled { cursor: not-allowed; opacity: .5; }
+    .operative-controls { padding: 8px 14px; border-radius: 16px; background: rgba(255, 255, 255, .42); }
+    .operative-controls .instructions { color: #1c3565; font-weight: 800; }
+    .card.disabled { cursor: not-allowed; opacity: .76; filter: saturate(.6); }
+    .card { position: relative; }
+    .card.marked { box-shadow: 0 0 0 3px rgba(255, 255, 255, .96), 0 0 0 7px var(--mark-color), 0 7px 14px rgba(17, 39, 83, .24); }
+    .card.marked-red { --mark-color: #d92a31; }
+    .card.marked-blue { --mark-color: #167ee4; }
+    .card-marker {
+      position: absolute;
+      top: -11px;
+      right: -11px;
+      display: grid;
+      place-items: center;
+      width: 28px;
+      height: 28px;
+      border: 3px solid white;
+      border-radius: 50%;
+      color: white;
+      font-size: .82rem;
+      font-weight: 900;
+      box-shadow: 0 3px 7px rgba(13, 34, 75, .28);
+    }
+    .marker-red { background: #dc2930; }
+    .marker-blue { background: #167ee4; }
+    .card-marker + .card-marker { right: 19px; }
+    .card.revealed { opacity: .68; filter: grayscale(.32) saturate(.65); box-shadow: inset 0 0 0 2px rgba(255,255,255,.48); }
+    .card.revealed::after {
+      content: '✓';
+      position: absolute;
+      right: 8px;
+      bottom: 5px;
+      display: grid;
+      place-items: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      color: #fff;
+      background: rgba(9, 31, 69, .72);
+      font-size: .75rem;
+    }
+    .card.latest-revealed { animation: latest-card 1.8s ease-out; }
+    @keyframes latest-card {
+      0%, 40% { transform: translateY(-4px) scale(1.04); box-shadow: 0 0 0 6px #f4bc26, 0 9px 18px rgba(17, 39, 83, .32); opacity: 1; }
+      100% { transform: none; }
+    }
+    @media (max-width: 560px) {
+      #game-screen[data-team] .game-player-bar::before { padding: 5px 7px; font-size: .58rem; }
+    }
+  </style>
 </head>
 <body>
   <div id="app">
     <!-- Login Screen -->
     <div id="login-screen" class="screen">
-      <h1>CODENAMES</h1>
+      <div class="brand-heading">
+        <span class="brand-icon">♟</span>
+        <div><h1>CODENAMES</h1><p>Encontre seus agentes.</p></div>
+      </div>
       <div class="login-form">
         <input type="text" id="nickname-input" placeholder="Seu apelido" maxlength="20">
         <button id="join-btn">Entrar no Lobby</button>
@@ -20,35 +124,40 @@
 
     <!-- Lobby Screen -->
     <div id="lobby-screen" class="screen hidden">
-      <h1>LOBBY</h1>
-      <div class="lobby-container">
-        <div class="players-list">
-          <h3>Jogadores</h3>
-          <ul id="players-list"></ul>
+      <div class="lobby-topbar">
+        <div class="brand-heading">
+          <span class="brand-icon gamepad">🎮</span>
+          <div><h1>LOBBY</h1><p>Prepare-se para o jogo!</p></div>
         </div>
-        
+        <div class="players-list">
+          <span class="players-icon">♟</span>
+          <div><strong>Jogadores</strong><ul id="players-list"></ul></div>
+          <span class="online-dot" aria-label="online"></span>
+        </div>
+      </div>
+      <div class="lobby-container">
         <div class="team-selection">
           <div class="team-box red-team">
-            <h3>Time Vermelho</h3>
+            <span class="team-icon">♟</span><h3>Time Vermelho</h3>
             <div class="role-selection">
-              <button class="role-btn" data-team="red" data-role="spymaster">Spymaster</button>
-              <button class="role-btn" data-team="red" data-role="operative">Operativo</button>
+              <button class="role-btn" data-team="red" data-role="spymaster"><span>♛</span> Spymaster</button>
+              <button class="role-btn" data-team="red" data-role="operative"><span>✹</span> Operativo</button>
             </div>
             <div class="team-players" id="red-players"></div>
           </div>
           
           <div class="team-box blue-team">
-            <h3>Time Azul</h3>
+            <span class="team-icon">♟</span><h3>Time Azul</h3>
             <div class="role-selection">
-              <button class="role-btn" data-team="blue" data-role="spymaster">Spymaster</button>
-              <button class="role-btn" data-team="blue" data-role="operative">Operativo</button>
+              <button class="role-btn" data-team="blue" data-role="spymaster"><span>♛</span> Spymaster</button>
+              <button class="role-btn" data-team="blue" data-role="operative"><span>✹</span> Operativo</button>
             </div>
             <div class="team-players" id="blue-players"></div>
           </div>
 
           <div class="team-box neutral-team">
-            <h3>Espectador</h3>
-            <button class="role-btn" data-team="neutral">Observar</button>
+            <span class="team-icon">◉</span><h3>Espectador</h3>
+            <button class="role-btn" data-team="neutral"><span>◉</span> Observar</button>
             <div class="team-players" id="neutral-players"></div>
           </div>
         </div>
@@ -63,7 +172,7 @@
     <!-- Game Screen -->
     <div id="game-screen" class="screen hidden">
       <div class="game-header">
-        <div class="player-info" id="player-info"></div>
+        <div class="game-brand"><span class="game-brand-mark">♟</span><div><strong>CODENAMES</strong><span>Encontre seus agentes.</span></div></div>
         <div class="team-indicator" id="team-indicator">
           <span class="turn-dot"></span>
           <span id="turn-text">Turno: Vermelho</span>
@@ -82,6 +191,11 @@
         </div>
       </div>
 
+      <div class="game-player-bar">
+        <div class="player-info" id="player-info"></div>
+        <span class="settings-icon" aria-hidden="true">⚙</span>
+      </div>
+
       <div class="clue-area" id="clue-area">
         <div class="clue-display" id="clue-display">
           <span class="clue-word" id="clue-word">---</span>
@@ -91,24 +205,25 @@
       </div>
 
       <div class="spymaster-controls hidden" id="spymaster-controls">
+        <p class="turn-status" id="spymaster-status"></p>
         <div class="clue-form">
           <input type="text" id="clue-input" placeholder="Palavra" maxlength="20">
           <input type="number" id="clue-number-input" placeholder="N" min="1" max="9">
-          <button id="give-clue-btn">Dar Dica</button>
+          <button id="give-clue-btn">⌕&nbsp; Dar Dica</button>
         </div>
       </div>
 
       <div class="operative-controls hidden" id="operative-controls">
         <p class="instructions">Selecione uma carta e clique em Verificar</p>
         <div class="guess-info" id="guess-info"></div>
-        <button id="verify-btn" disabled>Verificar</button>
-        <button id="pass-btn">Passar Vez</button>
+        <button id="verify-btn" disabled>✓&nbsp; Verificar</button>
+        <button id="pass-btn">↻&nbsp; Passar Vez</button>
       </div>
 
       <div class="game-board" id="game-board"></div>
 
       <div class="game-actions">
-        <button id="new-game-btn" class="hidden">Nova Partida</button>
+        <button id="new-game-btn" class="hidden">▶&nbsp; Nova Partida</button>
       </div>
     </div>
 
