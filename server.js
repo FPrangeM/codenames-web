@@ -293,7 +293,7 @@ io.on('connection', (socket) => {
     } else if (card.type === teamColor) {
       gameState.gameData.scores[teamColor]++;
 
-      if (gameState.gameData.scores[teamColor] === gameState.gameData.targetScore) {
+      if (gameState.gameData.scores[teamColor] === gameState.gameData.targetScores[teamColor]) {
         gameState.phase = 'gameover';
         gameState.winner = teamColor;
         gameState.gameData.reason = 'cleared';
@@ -425,12 +425,15 @@ function startNewGame() {
 
   shuffleArray(cards);
 
+  const redTarget = cards.filter(card => card.type === 'red').length;
+  const blueTarget = cards.filter(card => card.type === 'blue').length;
+
   gameState.phase = 'playing';
   gameState.turn = firstTeam;
   gameState.gameData = {
     cards,
     scores: { red: 0, blue: 0 },
-    targetScore: firstTeam === 'red' ? 9 : 8,
+    targetScores: { red: redTarget, blue: blueTarget },
     clue: null,
     guessesLeft: 0,
     markedCards: [],
@@ -444,35 +447,62 @@ function endTurn() {
   gameState.turn = gameState.turn === 'red' ? 'blue' : 'red';
 }
 
-function getRandomWords(count) {
-  const allWords = [
-    'PROGRAMADOR', 'ENCANADOR', 'ESTETICISTA', 'MATEMÁTICO', 'QUÍMICO', 'PSICÓLOGO', 'ADMINISTRADOR', 'ZELADOR', 'ELETRICISTA', 'JORNALISTA', 'DESIGNER', 'DANÇARINO', 'MÚSICO', 'TRADUTOR', 'POLÍTICO', 'YOUTUBER', 'PORTEIRO', 'GARI', 'LIXEIRO', 'FLORISTA',
-    'ORÉGANO', 'GORDURA', 'PROTEÍNA', 'CEREAL', 'FARINHA', 'CACAU', 'GLICOSE', 'CEVADA', 'MALTE', 'MILHO', 'SÓDIO', 'ALHO', 'CORANTE', 'VITAMINA', 'VINAGRE', 'MEL', 'FIBRA', 'MOLHO', 'LACTOSE', 'GENGIBRE', 'FERMENTO', 'PAÇOCA', 'AÇAÍ', 'EMPADÃO', 'MANDIOCA', 'MAMONA',
-    'SUBMARINO', 'TRATOR', 'ÔNIBUS', 'LANCHA', 'JETSKI', 'TRICICLO', 'RETROVISOR', 'ZEPPELIN', 'CAMÃO', 'MOTOCICLETA', 'PATINETE',
-    'PANDA', 'ANTA', 'ARRAIA', 'ATUM', 'BAIA', 'CUBARATA', 'BESOURO', 'BURRO', 'CACATUA', 'CARNEIRO', 'CAMELO', 'CEGONHA', 'CASCAVEL', 'CENTOPEIA', 'CIGARRA', 'CUPIM', 'DROMEDÁRIO', 'GORILA', 'HIENA', 'JAVALI', 'LAGARTIXA', 'LULU', 'MARITACA', 'MORCEGO', 'ORNITORRINCO', 'PIOLHO', 'RINOCERONTE', 'SIRIATA', 'TUCANO', 'VAGA-LUME',
-    'PANELA', 'ESCORREDOR', 'SABONETE', 'VARAL', 'RODO', 'PREGADOR', 'CORTINA', 'LENÇOL', 'TESOURA', 'GUARDANAPO', 'POLTRONA', 'FILTRO', 'ASPIRADOR', 'COLCHÃO', 'ABAJUR', 'TAPETE', 'ARMÁRIO', 'GELADEIRA', 'TOALHA', 'TORRADEIRA', 'LIQUIDIFICADOR', 'CHALEIRA', 'LIXEIRA', 'IMPRESSORA', 'FOGÃO',
-    'JAPÃO', 'COREIA', 'CHILE', 'TURQUIA', 'EQUADOR', 'ISRAEL', 'SUÍÇA', 'IRAQUE', 'ANGOLA', 'BÉLGICA', 'HAITI', 'SUÉCIA',
-    'HARPA', 'VIOLINO', 'CHOCALHO', 'PANDEIRO', 'GAITA', 'SAXOFONE', 'ALAÚDE', 'BANJO', 'UKULELE', 'ACORDEÃO',
-    'FUNK', 'FORRÓ', 'ROCK', 'ELETRÔNICA', 'SERTANEJO', 'CLÁSSICO', 'GÓTICO', 'INDIE', 'JAZZ', 'PAGODE', 'REGGAE', 'FREVO',
-    'ALUMÍNIO', 'ESTANHO', 'NÍQUEL', 'BRONZE', 'CARVÃO', 'ENXOFRE', 'GRAFITE', 'PRATA', 'RUBI', 'ESMERALDA', 'URÂNIO', 'SAFIRA', 'PLATINA',
-    'RAIVA', 'HOSTIL', 'TRISTEZA', 'MEDO', 'FRUSTRAÇÃO', 'AVERSÃO', 'ALEGRIA', 'AFETO', 'CONFIANÇA', 'CIÚME', 'COMPAIXÃO', 'EMPATIA', 'APATIA', 'SURPRESA', 'ESPERANÇA', 'PAIXÃO', 'APEGO', 'ACEITAÇÃO', 'ADMIRAÇÃO', 'CALMA', 'CARISMA', 'CONFORTO', 'COVARDE', 'CORAGEM', 'DEVOTO', 'FÉ', 'HONRA', 'PIEDADE', 'SIMPATIA',
-    'ACNE', 'ALCOOLISMO', 'ALZHEIMER', 'AMNÉSIA', 'ANOREXIA', 'ANSIEDADE', 'ASMA', 'CÂNCER', 'CATAPORA', 'DIABETES', 'DEPRESSÃO', 'DENGUE', 'ENXAQUECA', 'GASTRITE', 'HIPERTENSÃO', 'LABIRINTITE', 'LEPTOSPIROSE', 'PANDEMIA', 'RESFRIADO', 'RINITE', 'SONAMBULISMO', 'TENDINITE', 'TOSSE',
-    'ABDÔMEN', 'ARTICULAÇÃO', 'AXILA', 'BEXIGA', 'BOCHECHA', 'CALCANHAR', 'CÍLIOS', 'CINTURA', 'COTOVELO', 'COXA', 'ESTÔMAGO', 'GARGANTA', 'MÚSCULO', 'QUEIXO', 'TESTA', 'UMBIGO', 'VEIA',
-    'SINUCA', 'ATLETISMO', 'AUTOMOBILISMO', 'BASQUETE', 'CROSSFIT', 'ESGRIMA', 'ESPORTS', 'FISICULTURISMO', 'HIPISMO', 'JUDÔ', 'KARATÊ', 'NATAÇÃO', 'PATINAÇÃO', 'TÊNIS', 'VÔLEI', 'XADREZ', 'DOMINÓ', 'PARKOUR', 'PIPA', 'PAINTBALL', 'SURF', 'YOGA',
-    'JAQUETA', 'CASACO', 'PALETÓ', 'CUECA', 'CARTEIRA', 'TERNO', 'UNGARO', 'PIJAMA', 'CAMISOLA', 'BAINHA', 'BANDANA', 'MAIÔ', 'LINGERIE', 'ESTILO', 'MODA', 'BRACELETE', 'UNIFORME',
-    'JUVENTUDE', 'RIQUEZA', 'POBREZA', 'SAÚDE', 'ILUSÃO', 'VELHICE', 'PESO', 'COMPRIMENTO', 'ALTURA', 'LARGURA', 'PASSAGEM', 'FINGIMENTO', 'COLORIDO', 'ESPERAR', 'REGIME', 'COMUNIDADE', 'CARAVANA', 'HORDA', 'LEGIÃO', 'TIME', 'TURMA', 'PLATEIA',
-    'CIANO', 'BEGE', 'CARMESIM', 'CASTANHO', 'DAMASCO', 'ROSA', 'SÉPIA', 'LOIRO', 'AZUL', 'AMARELO', 'ROXO',
-    'JANEIRO', 'FEVEREIRO', 'MARÇO', 'ABRIL', 'MAIO', 'JUNHO', 'JULHO', 'AGOSTO', 'SETEMBRO', 'OUTUBRO', 'NOVEMBRO', 'DEZEMBRO',
-    'CINZEIRO', 'DOCUMENTO', 'GILETE', 'AGENDA', 'CIGARRO', 'LAPISEIRA', 'PEDREGUILHO', 'KATANA', 'GLOBO', 'ANTENA', 'BIGORNA', 'BISTURI', 'CHUPETA', 'DENTADURA', 'DODÔ', 'DETERGENTE', 'DICIONÁRIO', 'ENXADA', 'ESTÁTUA', 'FLECHA', 'GAIOLA', 'GIBI', 'HIDRANTE', 'IMÃ', 'ISCA', 'KARAOKÊ', 'MOCHILA', 'PIERCING', 'TIJOLO', 'TROFÉU', 'URNA',
-    'PROCESSADOR', 'TECLADO', 'PENDRIVE', 'SUCATA', 'SOLDAGEM', 'BINÁRIO', 'GABINETE', 'ARTIFICIAL', 'DISQUETE', 'DVD', 'GPS', 'NOTEBOOK', 'HEADSET', 'CRÉDITO', 'WIFI', 'WEBCAM',
-    'BUDA', 'JESUS', 'MAOMÉ', 'TESLA', 'MICHELANGELO', 'KENNEDY', 'SAMURAI', 'XUXA', 'PELÉ',
-    'SEREIA', 'LAMPIÃO', 'ÍNDIO', 'ODIN', 'CUCA', 'ZEUS', 'ARES', 'AFRODITE', 'ATENA', 'INFERNO', 'FRANKENSTEIN', 'MICKEY', 'COWBOY', 'DRÁCULA', 'GODZILLA', 'BARBIE', 'TARZAN', 'GOKU',
-    'VIADUTO', 'CRUZAMENTO', 'TERRAÇO', 'PLANÍCIE', 'ESGOTO',
-    'FLAMENGO', 'CHELSEA', 'CRUZEIRO', 'FORTALEZA', 'INTERNACIONAL', 'VASCO', 'PALMEIRAS', 'CORINTHIANS', 'BOTAFOGO', 'BARCELONA', 'MILAN', 'MADRID', 'MANCHESTER', 'LIVERPOOL', 'PORTO'
-  ];
+const WORD_CATEGORIES = {
+  profissoes: ['PROGRAMADOR', 'ENCANADOR', 'ESTETICISTA', 'MATEMÁTICO', 'QUÍMICO', 'PSICÓLOGO', 'ADMINISTRADOR', 'ZELADOR', 'ELETRICISTA', 'JORNALISTA', 'DESIGNER', 'DANÇARINO', 'MÚSICO', 'TRADUTOR', 'POLÍTICO', 'YOUTUBER', 'PORTEIRO', 'GARI', 'LIXEIRO', 'FLORISTA'],
+  alimentos: ['ORÉGANO', 'GORDURA', 'PROTEÍNA', 'CEREAL', 'FARINHA', 'CACAU', 'GLICOSE', 'CEVADA', 'MALTE', 'MILHO', 'SÓDIO', 'ALHO', 'CORANTE', 'VITAMINA', 'VINAGRE', 'MEL', 'FIBRA', 'MOLHO', 'LACTOSE', 'GENGIBRE', 'FERMENTO', 'PAÇOCA', 'AÇAÍ', 'EMPADÃO', 'MANDIOCA', 'MAMONA'],
+  transportes: ['SUBMARINO', 'TRATOR', 'ÔNIBUS', 'LANCHA', 'JETSKI', 'TRICICLO', 'RETROVISOR', 'ZEPPELIN', 'CAMÃO', 'MOTOCICLETA', 'PATINETE'],
+  animais: ['PANDA', 'ANTA', 'ARRAIA', 'ATUM', 'BAIA', 'BESOURO', 'BURRO', 'CACATUA', 'CARNEIRO', 'CAMELO', 'CEGONHA', 'CASCAVEL', 'CENTOPEIA', 'CIGARRA', 'CUPIM', 'DROMEDÁRIO', 'GORILA', 'HIENA', 'JAVALI', 'LAGARTIXA', 'LULU', 'MARITACA', 'MORCEGO', 'ORNITORRINCO', 'PIOLHO', 'RINOCERONTE', 'TUCANO', 'VAGA-LUME'],
+  casa: ['PANELA', 'ESCORREDOR', 'SABONETE', 'VARAL', 'RODO', 'PREGADOR', 'CORTINA', 'LENÇOL', 'TESOURA', 'GUARDANAPO', 'POLTRONA', 'FILTRO', 'ASPIRADOR', 'COLCHÃO', 'ABAJUR', 'TAPETE', 'ARMÁRIO', 'GELADEIRA', 'TOALHA', 'TORRADEIRA', 'LIQUIDIFICADOR', 'CHALEIRA', 'LIXEIRA', 'IMPRESSORA', 'FOGÃO'],
+  paises: ['JAPÃO', 'COREIA', 'CHILE', 'TURQUIA', 'EQUADOR', 'ISRAEL', 'SUÍÇA', 'IRAQUE', 'ANGOLA', 'BÉLGICA', 'HAITI', 'SUÉCIA'],
+  instrumentos: ['HARPA', 'VIOLINO', 'CHOCALHO', 'PANDEIRO', 'GAITA', 'SAXOFONE', 'ALAÚDE', 'BANJO', 'UKULELE', 'ACORDEÃO'],
+  musicas: ['FUNK', 'FORRÓ', 'ROCK', 'ELETRÔNICA', 'SERTANEJO', 'CLÁSSICO', 'GÓTICO', 'INDIE', 'JAZZ', 'PAGODE', 'REGGAE', 'FREVO'],
+  materiais: ['ALUMÍNIO', 'ESTANHO', 'NÍQUEL', 'BRONZE', 'CARVÃO', 'ENXOFRE', 'GRAFITE', 'PRATA', 'RUBI', 'ESMERALDA', 'URÂNIO', 'SAFIRA', 'PLATINA'],
+  emocoes: ['RAIVA', 'HOSTIL', 'TRISTEZA', 'MEDO', 'FRUSTRAÇÃO', 'AVERSÃO', 'ALEGRIA', 'AFETO', 'CONFIANÇA', 'CIÚME', 'COMPAIXÃO', 'EMPATIA', 'APATIA', 'SURPRESA', 'ESPERANÇA', 'PAIXÃO', 'APEGO', 'ACEITAÇÃO', 'ADMIRAÇÃO', 'CALMA', 'CARISMA', 'CONFORTO', 'COVARDE', 'CORAGEM', 'DEVOTO', 'FÉ', 'HONRA', 'PIEDADE', 'SIMPATIA'],
+  doencas: ['ACNE', 'ALCOOLISMO', 'ALZHEIMER', 'AMNÉSIA', 'ANOREXIA', 'ANSIEDADE', 'ASMA', 'CÂNCER', 'CATAPORA', 'DIABETES', 'DEPRESSÃO', 'DENGUE', 'ENXAQUECA', 'GASTRITE', 'HIPERTENSÃO', 'LABIRINTITE', 'LEPTOSPIROSE', 'PANDEMIA', 'RESFRIADO', 'RINITE', 'SONAMBULISMO', 'TENDINITE', 'TOSSE'],
+  corpo: ['ABDÔMEN', 'ARTICULAÇÃO', 'AXILA', 'BEXIGA', 'BOCHECHA', 'CALCANHAR', 'CÍLIOS', 'CINTURA', 'COTOVELO', 'COXA', 'ESTÔMAGO', 'GARGANTA', 'MÚSCULO', 'QUEIXO', 'TESTA', 'UMBIGO', 'VEIA'],
+  esportes: ['SINUCA', 'ATLETISMO', 'AUTOMOBILISMO', 'BASQUETE', 'CROSSFIT', 'ESGRIMA', 'ESPORTS', 'FISICULTURISMO', 'HIPISMO', 'JUDÔ', 'KARATÊ', 'NATAÇÃO', 'PATINAÇÃO', 'TÊNIS', 'VÔLEI', 'XADREZ', 'DOMINÓ', 'PARKOUR', 'PIPA', 'PAINTBALL', 'SURF', 'YOGA'],
+  vestuario: ['JAQUETA', 'CASACO', 'PALETÓ', 'CUECA', 'CARTEIRA', 'TERNO', 'PIJAMA', 'CAMISOLA', 'BAINHA', 'BANDANA', 'MAIÔ', 'LINGERIE', 'ESTILO', 'MODA', 'BRACELETE', 'UNIFORME'],
+  conceitos: ['JUVENTUDE', 'RIQUEZA', 'POBREZA', 'SAÚDE', 'ILUSÃO', 'VELHICE', 'PESO', 'COMPRIMENTO', 'ALTURA', 'LARGURA', 'PASSAGEM', 'FINGIMENTO', 'COLORIDO', 'ESPERAR', 'REGIME', 'COMUNIDADE', 'CARAVANA', 'HORDA', 'LEGIÃO', 'TURMA', 'PLATEIA'],
+  cores: ['CIANO', 'BEGE', 'CARMESIM', 'CASTANHO', 'DAMASCO', 'ROSA', 'SÉPIA', 'LOIRO', 'AMARELO', 'ROXO'],
+  meses: ['JANEIRO', 'FEVEREIRO', 'MARÇO', 'ABRIL', 'MAIO', 'JUNHO', 'JULHO', 'AGOSTO', 'SETEMBRO', 'OUTUBRO', 'NOVEMBRO', 'DEZEMBRO'],
+  objetos: ['CINZEIRO', 'DOCUMENTO', 'GILETE', 'AGENDA', 'CIGARRO', 'LAPISEIRA', 'PEDREGUILHO', 'KATANA', 'GLOBO', 'ANTENA', 'BIGORNA', 'BISTURI', 'CHUPETA', 'DENTADURA', 'DETERGENTE', 'DICIONÁRIO', 'ENXADA', 'ESTÁTUA', 'FLECHA', 'GAIOLA', 'GIBI', 'HIDRANTE', 'IMÃ', 'ISCA', 'KARAOKÊ', 'MOCHILA', 'PIERCING', 'TIJOLO', 'TROFÉU', 'URNA'],
+  tecnologia: ['PROCESSADOR', 'TECLADO', 'PENDRIVE', 'SUCATA', 'SOLDAGEM', 'BINÁRIO', 'GABINETE', 'ARTIFICIAL', 'DISQUETE', 'DVD', 'GPS', 'NOTEBOOK', 'HEADSET', 'CRÉDITO', 'WIFI', 'WEBCAM'],
+  religiao: ['BUDA', 'JESUS', 'MAOMÉ', 'TESLA', 'MICHELANGELO', 'KENNEDY', 'SAMURAI', 'XUXA', 'PELÉ'],
+  mitologia: ['SEREIA', 'LAMPIÃO', 'ÍNDIO', 'ODIN', 'CUCA', 'ZEUS', 'ARES', 'AFRODITE', 'ATENA', 'INFERNO', 'FRANKENSTEIN', 'MICKEY', 'COWBOY', 'DRÁCULA', 'GODZILLA', 'BARBIE', 'TARZAN', 'GOKU'],
+  lugares: ['VIADUTO', 'CRUZAMENTO', 'TERRAÇO', 'PLANÍCIE', 'ESGOTO'],
+  times: ['FLAMENGO', 'CHELSEA', 'CRUZEIRO', 'FORTALEZA', 'INTERNACIONAL', 'VASCO', 'PALMEIRAS', 'CORINTHIANS', 'BOTAFOGO', 'BARCELONA', 'MILAN', 'MADRID', 'MANCHESTER', 'LIVERPOOL', 'PORTO'],
+};
+const allWords = Object.entries(WORD_CATEGORIES).flatMap(([category, words]) =>
+  words.map(word => ({ word, category }))
+);
 
-  const shuffled = [...allWords].sort(() => Math.random() - 0.5);
-  return shuffled.slice(0, count);
+function getRandomWords(count) {
+  const shuffled = [...allWords];
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+
+  const selected = [];
+  const counts = {};
+  const MAX_PER_CATEGORY = 4;
+  for (const item of shuffled) {
+    if (selected.length >= count) break;
+    const used = counts[item.category] || 0;
+    if (used >= MAX_PER_CATEGORY) continue;
+    selected.push(item);
+    counts[item.category] = used + 1;
+  }
+
+  if (selected.length < count) {
+    for (const item of shuffled) {
+      if (selected.length >= count) break;
+      if (selected.includes(item)) continue;
+      selected.push(item);
+    }
+  }
+
+  return selected.map(item => item.word);
 }
 
 function shuffleArray(array) {

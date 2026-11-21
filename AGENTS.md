@@ -45,7 +45,7 @@ O servidor mantém um objeto `gameState` com:
   gameData: {
     cards: [{ word, type, revealed }],
     scores: { red, blue },
-    targetScore,
+    targetScores: { red, blue },
     clue: { word, number, spymaster },
     markedCards: [{ cardIndex, team, player }],
     lastRevealed: number | null
