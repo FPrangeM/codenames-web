@@ -104,7 +104,7 @@ Podem clicar:
 - Confirmar com "Verificar" a carta selecionada.
 - Ou pular a vez.
 
-Enquanto uma equipe joga, os controles do outro time permanecem bloqueados e exibem uma mensagem de espera. Os Spymasters só voltam a receber campos ativos no início do turno do próprio time.
+Enquanto uma equipe joga, os controles do outro time ficam ocultos e uma única mensagem contextual explica a espera. Os Spymasters só veem o formulário no início do turno do próprio time.
 
 ---
 
@@ -250,23 +250,24 @@ Cartas reveladas ficam visualmente inativas, com confirmação, e a última cart
 
 ### 4️⃣ Durante o Turno
 
-Exibir:
+Exibir em uma barra única de status:
 
-- Indicação clara do turno atual
-- Nome do Spymaster da vez
-- Painel público da dica atual (palavra, número e autor)
+- Turno atual com destaque de cor
+- Dica pública (palavra, número e autor) ou "Aguardando" com o Spymaster da vez
+- Chip do jogador local com time/função
 
 Spymaster:
 
-- Campo de input (palavra + número)
-- Botão "Dar Dica"
+- Vê o formulário apenas quando é seu turno e não há dica ativa
+- Campo de input (palavra + número) e botão "Dar Dica"
 
 Operativos:
 
-- Clicam nas cartas
-- Confirmam com botão "Verificar"
-- Sistema revela cor
-- Atualiza contadores
+- Veem a carta selecionada e os botões apenas quando há dica ativa no turno do próprio time
+- Confirmam com "Verificar" ou pulam a vez
+- Sistema revela cor e atualiza contadores
+
+Fora do turno ou do papel ativo, o painel de ação exibe apenas uma mensagem contextual.
 
 Turno encerra:
 

@@ -86,7 +86,8 @@ O servidor mantém um objeto `gameState` com:
 - Condições de vitória/derrota
 - Fundo diferenciado por time
 - "(você)" marcado para o jogador local
-- Info do jogador e faixa "SEU TIME" no topo durante o jogo
+- Topo compacto com placar e barra única de status (turno, dica e chip do jogador)
+- Painel de ação contextual: formulário do Spymaster ou carta selecionada + botões do Operativo; controles inativos ficam ocultos
 
 ## Simulação de Testes
 
@@ -103,7 +104,7 @@ O servidor mantém um objeto `gameState` com:
 
 1. **Login não aparecia** - Corrigido adicionando verificação se o socket.id está em `state.players`
 2. **Sessão por aba sobrescrevia jogador** - Corrigido vinculando o token de reconexão ao apelido
-3. **Dica e controles fora do turno** - Corrigido com painel público de dica e bloqueio de ações fora do papel/time ativo
+3. **Dica e controles fora do turno** - Corrigido com barra pública de dica, controles ocultos fora do papel/time ativo e mensagem contextual única
 4. **Marcações não visíveis** - Corrigido para mostrar marcações de todos do time
 5. **Turno com limite** - Removido; o turno vai até errar ou passar
 

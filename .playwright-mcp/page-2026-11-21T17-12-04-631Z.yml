@@ -1,0 +1,79 @@
+- generic [ref=e2]:
+  - banner [ref=e3]:
+    - generic [ref=e4]:
+      - generic [ref=e5]: ♟
+      - generic [ref=e6]:
+        - strong [ref=e7]: Simulação
+        - text: 4 jogadores em uma partida
+    - generic [ref=e8]:
+      - button "▶ Iniciar partida" [ref=e9] [cursor=pointer]
+      - button "↻ Nova partida" [ref=e10] [cursor=pointer]
+      - button "⟳ Recarregar" [ref=e11] [cursor=pointer]
+      - button "✕ Resetar servidor" [ref=e12] [cursor=pointer]
+    - navigation "Alternar jogador" [ref=e13]:
+      - button "Todos" [ref=e14] [cursor=pointer]
+      - button "T1s" [ref=e15] [cursor=pointer]
+      - button "T1o" [ref=e16] [cursor=pointer]
+      - button "T2s" [ref=e17] [cursor=pointer]
+      - button "T2o" [ref=e18] [cursor=pointer]
+  - main [ref=e19]:
+    - generic [ref=e20]:
+      - generic [ref=e21]:
+        - strong [ref=e22]: T1s
+        - generic [ref=e23]: Vermelho · Spymaster
+      - iframe [ref=e24]:
+        - generic [ref=f1e3]:
+          - generic [ref=f1e4]:
+            - generic [ref=f1e5]: ♟
+            - generic [ref=f1e6]:
+              - heading "CODENAMES" [level=1] [ref=f1e7]
+              - paragraph [ref=f1e8]: Encontre seus agentes.
+          - generic [ref=f1e9]:
+            - textbox "Seu apelido" [ref=f1e10]
+            - button "Entrar no Lobby" [ref=f1e11] [cursor=pointer]
+          - paragraph [ref=f1e12]: Nickname already taken
+    - generic [ref=e25]:
+      - generic [ref=e26]:
+        - strong [ref=e27]: T1o
+        - generic [ref=e28]: Vermelho · Operativo
+      - iframe [ref=e29]:
+        - generic [ref=f2e3]:
+          - generic [ref=f2e4]:
+            - generic [ref=f2e5]: ♟
+            - generic [ref=f2e6]:
+              - heading "CODENAMES" [level=1] [ref=f2e7]
+              - paragraph [ref=f2e8]: Encontre seus agentes.
+          - generic [ref=f2e9]:
+            - textbox "Seu apelido" [ref=f2e10]
+            - button "Entrar no Lobby" [ref=f2e11] [cursor=pointer]
+          - paragraph [ref=f2e12]: Nickname already taken
+    - generic [ref=e30]:
+      - generic [ref=e31]:
+        - strong [ref=e32]: T2s
+        - generic [ref=e33]: Azul · Spymaster
+      - iframe [ref=e34]:
+        - generic [ref=f3e3]:
+          - generic [ref=f3e4]:
+            - generic [ref=f3e5]: ♟
+            - generic [ref=f3e6]:
+              - heading "CODENAMES" [level=1] [ref=f3e7]
+              - paragraph [ref=f3e8]: Encontre seus agentes.
+          - generic [ref=f3e9]:
+            - textbox "Seu apelido" [ref=f3e10]
+            - button "Entrar no Lobby" [ref=f3e11] [cursor=pointer]
+          - paragraph [ref=f3e12]: Nickname already taken
+    - generic [ref=e35]:
+      - generic [ref=e36]:
+        - strong [ref=e37]: T2o
+        - generic [ref=e38]: Azul · Operativo
+      - iframe [ref=e39]:
+        - generic [ref=f4e3]:
+          - generic [ref=f4e4]:
+            - generic [ref=f4e5]: ♟
+            - generic [ref=f4e6]:
+              - heading "CODENAMES" [level=1] [ref=f4e7]
+              - paragraph [ref=f4e8]: Encontre seus agentes.
+          - generic [ref=f4e9]:
+            - textbox "Seu apelido" [ref=f4e10]
+            - button "Entrar no Lobby" [ref=f4e11] [cursor=pointer]
+          - paragraph [ref=f4e12]: Nickname already taken

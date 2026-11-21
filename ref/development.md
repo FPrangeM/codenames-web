@@ -177,8 +177,10 @@ Mas não implementar isso agora.
 
 - Identidade visual inspirada nas referências em `ref/Images/Proposta`, com painéis elevados, cores de equipe e cartas horizontais
 - Atualizar UI sempre que receber `updateGameState`  
-- Renderização simples baseada no estado atual e nos controles autorizados para o papel/turno do jogador
-- Dica pública em painel destacado; ações indisponíveis ficam visualmente bloqueadas e explicadas
+- Renderização baseada no estado atual e nos controles autorizados para o papel/turno do jogador
+- Topo compacto e barra única de status (turno, dica e jogador); ações indisponíveis ficam ocultas com uma única mensagem contextual
+- Painel de ação com altura fixa: formulário do Spymaster ou carta selecionada + botões do Operativo
+- Estilos da partida centralizados em `style.css`, sem CSS inline no HTML, com tokens de espaçamento e altura
 - Marcações usam alvo numerado/borda de time; cartas reveladas ficam inativas e a última verificação recebe destaque temporário
 
 

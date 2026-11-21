@@ -53,11 +53,13 @@ O servidor estará disponível em:
 - Apenas o Spymaster do time ativo pode enviar uma dica, e somente se não houver dica ativa.
 - Antes da dica, o Spymaster do time ativo pode marcar cartas; a marcação aparece para o próprio time como alvo numerado.
 - Após a dica, somente os Operativos do time ativo podem selecionar, verificar cartas ou passar a vez.
-- O servidor valida essas restrições; controles fora do turno aparecem desabilitados com uma mensagem de espera.
+- O servidor valida essas restrições; controles do papel/turno inativo ficam ocultos e uma única mensagem contextual explica a espera.
 
-### Leitura visual do tabuleiro
+### Leitura visual da partida
 
-- A tela destaca a equipe e a função do jogador local durante a partida.
+- O topo é compacto: marca discreta e placar com alvo dinâmico (9 ou 8 conforme o time que começa).
+- Uma barra única de status reúne turno, dica atual (palavra, número e autor) e o chip do jogador local com time/função.
+- O painel de ação mostra apenas o que o jogador pode fazer naquele momento; para Operativos, exibe também a carta selecionada.
 - Cartas marcadas pelo Spymaster recebem um alvo numerado e uma borda na cor do time, sem substituir a cor secreta da carta.
 - Cartas reveladas ficam visualmente inativas e recebem um indicador de confirmação. A última carta verificada recebe destaque temporário.
 

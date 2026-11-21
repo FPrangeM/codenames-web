@@ -19,5 +19,370 @@ input { font:inherit; color:var(--ink); border:2px solid #c8cfe0; border-radius:
 #lobby-screen { padding:36px 72px 10px; min-height:462px; border-radius:25px; background:linear-gradient(120deg,rgba(255,252,255,.92),rgba(238,244,255,.9)); box-shadow:0 9px 27px rgba(30,49,97,.22); position:relative; overflow:hidden; } #lobby-screen::after { content:''; width:560px; height:180px; position:absolute; z-index:0; right:-130px; bottom:-104px; border-radius:50%; border:44px solid rgba(104,123,237,.16); transform:rotate(-16deg); }.lobby-topbar,.lobby-container { position:relative; z-index:1; }.lobby-topbar { display:flex; align-items:center; justify-content:space-between; margin-bottom:30px; }.players-list { display:flex; align-items:center; gap:14px; min-width:268px; padding:14px 22px; border-radius:20px; background:linear-gradient(135deg,#eff2fc,#dbe2f5); color:#16285a; }.players-list strong { display:block; font-size:1rem; }.players-list ul { list-style:none; font-size:1.05rem; font-weight:700; }.players-list li { display:inline; }.players-list li+li::before { content:', '; }.players-icon { font-size:2.1rem; }.online-dot { width:16px; height:16px; margin-left:auto; background:#16a72a; border-radius:50%; box-shadow:0 1px 4px #799b7d; }.team-selection { display:grid; grid-template-columns:repeat(3,1fr); gap:34px; }.team-box { min-height:230px; padding:21px 20px 16px; text-align:center; border:3px solid; border-radius:22px; background:rgba(255,255,255,.62); box-shadow:0 7px 13px rgba(30,62,117,.22); }.team-box h3 { font-size:1.45rem; }.team-icon { display:block; font-size:2.5rem; line-height:1; }.red-team { color:#ce171d; border-color:#ef4444; background:linear-gradient(145deg,#fff,#fff1f2); }.blue-team { color:#1455bc; border-color:#1975e7; background:linear-gradient(145deg,#fff,#edf5ff); }.neutral-team { color:#3d4c73; border-color:#4a597d; min-height:210px; }.role-selection { display:grid; gap:8px; margin-top:10px; }.role-btn { width:100%; padding:10px; border-radius:15px; color:inherit; font-size:1rem; background:rgba(224,227,241,.82); }.red-team .role-btn { background:#ffdfe3; }.blue-team .role-btn { background:#d9e7ff; }.role-btn span { font-size:1.25em; margin-right:8px; }.role-btn.selected { color:white; background:currentColor; filter:saturate(1.15); }.role-btn.selected span { color:white; }.team-players { margin-top:8px; font-size:.78rem; font-weight:700; }.team-players div { padding:2px; }.ready-indicator { display:inline-block; width:8px; height:8px; margin-left:4px; border-radius:50%; background:#20a334; }.lobby-actions { display:flex; justify-content:center; gap:18px; margin:22px 0 0; }.lobby-actions button { min-width:175px; padding:13px 25px; border-radius:25px; color:white; font-size:1.1rem; }#ready-btn { background:linear-gradient(135deg,#5ac845,#168217); box-shadow:0 5px 10px rgba(23,122,26,.25); }#ready-btn.ready { background:#e8901a; }
 
 /* Game */
-#game-screen { padding:0 0 52px; }.game-header { display:grid; grid-template-columns:1.4fr 1fr 1fr; align-items:center; gap:28px; padding:0 8px 28px; }.game-brand { display:flex; align-items:center; gap:18px; }.game-brand-mark { display:grid; place-items:center; width:160px; height:91px; color:white; font-size:4.5rem; border-radius:12px; background:linear-gradient(135deg,#fa514e 5%,#247bdb 85%); }.game-brand strong { display:block; font-size:clamp(2.1rem,4.6vw,3.7rem); letter-spacing:-2px; line-height:1; color:#073b79; }.game-brand span { display:block; }.team-indicator { display:flex; align-items:center; justify-content:center; gap:12px; min-height:68px; padding:10px 18px; border-radius:36px; background:rgba(231,234,245,.9); box-shadow:inset 0 1px 1px #fff; font-size:1.35rem; color:#101010; }.turn-dot { width:18px; height:18px; border-radius:50%; }.turn-dot.red { background:var(--red); }.turn-dot.blue { background:var(--blue); }.scores { display:flex; justify-content:center; gap:28px; padding:12px 24px; border-radius:21px; background:rgba(255,255,255,.82); box-shadow:0 6px 12px rgba(25,37,78,.16); }.score { text-align:center; }.score+.score { border-left:2px solid #929bb9; padding-left:27px; }.score-label { display:block; font-weight:900; font-size:1.1rem; }.score-value { font-size:2.5rem; font-weight:900; }.red-score .score-label,.red-score .score-value { color:#e52c2c; }.blue-score .score-label,.blue-score .score-value { color:#147be0; }.score-target { font-size:1.45rem; }.game-player-bar { display:flex; align-items:center; justify-content:space-between; max-width:805px; padding:13px 22px; margin:0 auto 15px; border:1px solid white; border-radius:21px; background:rgba(255,255,255,.72); box-shadow:0 5px 12px rgba(28,46,94,.13); }.player-info { font-weight:800; font-size:1.05rem; }.settings-icon { padding-left:20px; border-left:2px solid #93a0c3; font-size:2rem; color:#44557d; }.clue-area { display:none; }.spymaster-controls,.operative-controls { text-align:center; margin:0 auto 16px; }.clue-form { display:flex; justify-content:center; gap:10px; }.clue-form input:first-child { width:225px; }.clue-form input:nth-child(2) { width:150px; }.clue-form button { padding:12px 24px; font-size:1.05rem; }.instructions { display:inline-block; color:#26365d; font-weight:600; }.instructions::before,.instructions::after { content:''; display:inline-block; width:62px; margin:0 20px 5px; border-top:2px solid #a7b0cb; }.guess-info { display:inline-block; margin-left:12px; font-weight:700; color:#27375d; }#verify-btn,#pass-btn { padding:13px 22px; margin:0 4px; border-radius:14px; color:white; font-size:1rem; }#verify-btn { background:linear-gradient(135deg,#5ac946,#178319); }#pass-btn { background:linear-gradient(135deg,#969bb9,#525b81); }.game-board { display:grid; grid-template-columns:repeat(5,1fr); gap:10px; padding:0 2px; }.card { aspect-ratio:1.68; display:flex; align-items:center; justify-content:center; padding:9px; border:4px solid #ead6ba; border-radius:14px; color:#171616; text-align:center; font-weight:900; font-size:clamp(.73rem,1.8vw,1.27rem); cursor:pointer; user-select:none; background:linear-gradient(135deg,#fff8ed,#f6e3ca); box-shadow:0 4px 7px rgba(24,38,69,.2),inset 0 0 0 2px rgba(255,255,255,.55); transition:transform .18s,filter .18s; }.card:hover:not(.revealed) { transform:translateY(-3px); filter:brightness(.98); }.card.selected { outline:4px solid #f4bd1c; outline-offset:2px; }.card.marked-red { box-shadow:0 0 0 4px #e94343,0 4px 7px rgba(24,38,69,.2); }.card.marked-blue { box-shadow:0 0 0 4px #258ceb,0 4px 7px rgba(24,38,69,.2); }.card.revealed,.card.secret { color:#071f66; }.card.revealed.red,.card.secret.red { border-color:#ed3030; background:linear-gradient(135deg,#ff7770,#f44343); }.card.revealed.blue,.card.secret.blue { border-color:#127dec; background:linear-gradient(135deg,#75c7ff,#2e91ed); }.card.revealed.civilian,.card.secret.civilian { border-color:#ead6ba; background:linear-gradient(135deg,#fff9ef,#f4dfc2); }.card.revealed.assassin,.card.secret.assassin { color:white; border-color:#222733; background:linear-gradient(135deg,#464d61,#181b26); }.card.revealed { cursor:default; filter:saturate(.85); }.game-actions { text-align:center; margin-top:28px; }.game-actions button { padding:16px 43px; font-size:1.1rem; }.modal { position:fixed; inset:0; z-index:3; display:grid; place-items:center; background:rgba(4,14,37,.55); }.modal.hidden { display:none; }.modal-content { width:min(90vw,420px); padding:38px; border-radius:24px; text-align:center; background:white; box-shadow:0 18px 45px rgba(0,0,0,.3); }.modal-content h2 { margin-bottom:12px; }.modal-content p { margin-bottom:22px; }.modal-content button { padding:14px 22px; }
-@media (max-width:780px) { body { padding:16px; }.lobby-topbar,.game-header { flex-direction:column; align-items:center; }.lobby-topbar { display:flex; }.team-selection { gap:14px; }.game-header { grid-template-columns:1fr; text-align:center; }.game-brand { justify-content:center; }.game-brand-mark { width:85px; height:65px; font-size:3rem; }.scores { max-width:310px; margin:auto; }.game-board { gap:6px; }.card { border-width:2px; border-radius:8px; padding:3px; }.instructions::before,.instructions::after { width:20px; margin:0 7px 4px; } }@media (max-width:560px) { #lobby-screen { padding:26px 18px; }.lobby-topbar { align-items:stretch; }.brand-heading { gap:10px; }.brand-icon.gamepad { width:58px; font-size:2.8rem; }.brand-heading p { font-size:.9rem; }.players-list { min-width:0; }.team-selection { grid-template-columns:1fr; }.team-box,.neutral-team { min-height:auto; }.lobby-actions { flex-direction:column; align-items:center; }.game-header { gap:16px; }.game-brand strong { font-size:2rem; }.game-brand span { font-size:.9rem; }.clue-form { flex-wrap:wrap; }.clue-form input:first-child { width:55%; }.clue-form input:nth-child(2) { width:25%; }.clue-form button { width:100%; }.game-player-bar { padding:10px; }.player-info { font-size:.82rem; }.card { font-size:.58rem; }.game-actions button { padding:13px 28px; } }
+:root {
+  --team-red: #d92a31;
+  --team-blue: #167ee4;
+  --surface: rgba(255, 255, 255, .78);
+  --shadow-sm: 0 4px 12px rgba(28, 46, 94, .12);
+  --shadow-md: 0 7px 18px rgba(28, 46, 94, .16);
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --action-h: 96px;
+}
+
+#game-screen { padding: 0 0 40px; }
+
+/* Topo compacto: marca + placar */
+.game-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 4px 16px;
+}
+
+.game-brand { display: flex; align-items: center; gap: 10px; }
+
+.game-brand-mark {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  color: white;
+  font-size: 1.6rem;
+  background: linear-gradient(135deg, #fa514e 5%, #247bdb 85%);
+  box-shadow: 0 4px 10px rgba(22, 64, 138, .2);
+}
+
+.game-brand-text strong {
+  display: block;
+  color: #073b79;
+  font-size: 1.15rem;
+  line-height: 1;
+  letter-spacing: -.5px;
+}
+
+.game-brand-text span {
+  display: block;
+  margin-top: 2px;
+  color: #5a6f99;
+  font-size: .72rem;
+  font-weight: 700;
+}
+
+.scores {
+  display: flex;
+  gap: 18px;
+  padding: 8px 16px;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.score { display: flex; align-items: baseline; gap: 4px; }
+.score-label { font-size: .68rem; font-weight: 900; text-transform: uppercase; letter-spacing: .04em; }
+.score-value { font-size: 1.5rem; font-weight: 900; line-height: 1; }
+.score-target { font-size: .78rem; font-weight: 800; opacity: .6; }
+.score + .score { padding-left: 18px; border-left: 1px solid rgba(146, 155, 185, .5); }
+.red-score .score-label, .red-score .score-value { color: #e52c2c; }
+.blue-score .score-label, .blue-score .score-value { color: #147be0; }
+
+/* Barra única de status: turno | dica | jogador */
+.match-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  max-width: 980px;
+  margin: 0 auto 12px;
+  padding: 10px 16px;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.turn-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #16285a;
+  font-size: .9rem;
+  font-weight: 900;
+}
+
+.match-bar[data-team="red"] .turn-badge { color: #b71922; }
+.match-bar[data-team="blue"] .turn-badge { color: #075bb7; }
+
+.turn-dot { width: 12px; height: 12px; border-radius: 50%; flex: 0 0 auto; }
+.turn-dot.red { background: var(--red); box-shadow: 0 0 0 4px rgba(237, 61, 61, .16); }
+.turn-dot.blue { background: var(--blue); box-shadow: 0 0 0 4px rgba(23, 135, 237, .16); }
+
+.clue-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 54px;
+  text-align: center;
+}
+
+.clue-label {
+  color: #7285ad;
+  font-size: .6rem;
+  font-weight: 900;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.clue-main { display: flex; align-items: baseline; justify-content: center; gap: 6px; line-height: 1.05; }
+.clue-word { color: #102d63; font-size: 1.25rem; font-weight: 900; }
+.clue-number { color: #137be1; font-size: 1.05rem; font-weight: 900; }
+.clue-spymaster { color: #5a6f99; font-size: .7rem; font-weight: 700; }
+.clue-card.active .clue-word { color: #0b3165; }
+
+.player-chip {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 7px;
+  color: #16285a;
+  font-size: .86rem;
+  font-weight: 900;
+  text-align: right;
+}
+
+.player-chip::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: #8b96b3;
+}
+
+.player-chip[data-team="red"]::before { background: var(--red); }
+.player-chip[data-team="blue"]::before { background: var(--blue); }
+
+/* Painel de ação com altura fixa para o tabuleiro não pular */
+.action-panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--action-h);
+  max-width: 980px;
+  margin: 0 auto 12px;
+  padding: 10px 16px;
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, .5);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .8);
+}
+
+.spymaster-controls,
+.operative-controls,
+.observer-controls { width: 100%; text-align: center; }
+
+.action-status {
+  color: #34476f;
+  font-size: .82rem;
+  font-weight: 800;
+}
+
+.action-status:empty { display: none; }
+
+.clue-form {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.clue-form input:first-child { width: 200px; }
+.clue-form input:nth-child(2) { width: 80px; }
+.clue-form button { padding: 11px 20px; border-radius: 14px; font-size: .95rem; }
+.clue-form input:disabled, .clue-form button:disabled { cursor: not-allowed; opacity: .5; }
+
+.operative-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+
+.selected-card {
+  min-width: 170px;
+  padding: 9px 12px;
+  border: 1px solid #d7def0;
+  border-radius: 12px;
+  color: #536485;
+  background: rgba(255, 255, 255, .75);
+  font-size: .8rem;
+  font-weight: 800;
+}
+
+.selected-card.has-card {
+  color: #102d63;
+  border-color: #f4bd1c;
+  background: #fff9e8;
+}
+
+#verify-btn, #pass-btn {
+  padding: 11px 20px;
+  border-radius: 14px;
+  color: white;
+  font-size: .9rem;
+}
+
+#verify-btn { background: linear-gradient(135deg, #5ac946, #178319); }
+#pass-btn { background: linear-gradient(135deg, #969bb9, #525b81); }
+
+/* Tabuleiro */
+.game-board {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  padding: 0 2px;
+}
+
+.card {
+  position: relative;
+  aspect-ratio: 1.68;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 9px;
+  border: 3px solid #ead6ba;
+  border-radius: 14px;
+  color: #171616;
+  text-align: center;
+  font-weight: 900;
+  font-size: clamp(.73rem, 1.7vw, 1.15rem);
+  cursor: pointer;
+  user-select: none;
+  background: linear-gradient(135deg, #fff8ed, #f6e3ca);
+  box-shadow: 0 4px 7px rgba(24, 38, 69, .2), inset 0 0 0 2px rgba(255, 255, 255, .55);
+  transition: transform .18s, filter .18s;
+}
+
+.card:hover:not(.revealed) { transform: translateY(-3px); filter: brightness(.98); }
+.card.selected { outline: 4px solid #f4bd1c; outline-offset: 2px; }
+
+.card.marked-red { --mark-color: #d92a31; }
+.card.marked-blue { --mark-color: #167ee4; }
+.card.marked {
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, .96), 0 0 0 7px var(--mark-color), 0 7px 14px rgba(17, 39, 83, .24);
+}
+
+.card-marker {
+  position: absolute;
+  top: -11px;
+  right: -11px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 3px solid white;
+  border-radius: 50%;
+  color: white;
+  font-size: .82rem;
+  font-weight: 900;
+  box-shadow: 0 3px 7px rgba(13, 34, 75, .28);
+}
+
+.marker-red { background: #dc2930; }
+.marker-blue { background: #167ee4; }
+.card-marker + .card-marker { right: 19px; }
+
+.card.revealed, .card.secret { color: #071f66; }
+.card.revealed.red, .card.secret.red { border-color: #ed3030; background: linear-gradient(135deg, #ff7770, #f44343); }
+.card.revealed.blue, .card.secret.blue { border-color: #127dec; background: linear-gradient(135deg, #75c7ff, #2e91ed); }
+.card.revealed.civilian, .card.secret.civilian { border-color: #ead6ba; background: linear-gradient(135deg, #fff9ef, #f4dfc2); }
+.card.revealed.assassin, .card.secret.assassin { color: white; border-color: #222733; background: linear-gradient(135deg, #464d61, #181b26); }
+
+.card.disabled { cursor: not-allowed; opacity: .76; filter: saturate(.6); }
+.card.revealed { cursor: default; opacity: .68; filter: grayscale(.32) saturate(.65); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .48); }
+
+.card.revealed::after {
+  content: '✓';
+  position: absolute;
+  right: 8px;
+  bottom: 5px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  color: #fff;
+  background: rgba(9, 31, 69, .72);
+  font-size: .75rem;
+}
+
+.card.latest-revealed { animation: latest-card 1.8s ease-out; }
+@keyframes latest-card {
+  0%, 40% { transform: translateY(-4px) scale(1.04); box-shadow: 0 0 0 6px #f4bc26, 0 9px 18px rgba(17, 39, 83, .32); opacity: 1; }
+  100% { transform: none; }
+}
+
+.game-actions { margin-top: 24px; text-align: center; }
+.game-actions button { padding: 14px 38px; font-size: 1rem; }
+
+.modal { position: fixed; inset: 0; z-index: 3; display: grid; place-items: center; background: rgba(4, 14, 37, .55); }
+.modal.hidden { display: none; }
+.modal-content { width: min(90vw, 420px); padding: 38px; border-radius: 24px; text-align: center; background: white; box-shadow: 0 18px 45px rgba(0, 0, 0, .3); }
+.modal-content h2 { margin-bottom: 12px; }
+.modal-content p { margin-bottom: 22px; }
+.modal-content button { padding: 14px 22px; }
+
+body.bg-red::after { border-color: rgba(235, 55, 55, .5); }
+body.bg-blue::after { border-color: rgba(23, 135, 237, .5); }
+body.bg-neutral::after { border-color: rgba(83, 97, 125, .4); }
+
+@media (max-width: 900px) {
+  .match-bar { grid-template-columns: 1fr; gap: 8px; text-align: center; }
+  .turn-badge, .player-chip { justify-content: center; text-align: center; }
+  .game-brand-text span { display: none; }
+}
+
+@media (max-width: 780px) {
+  body { padding: 16px; }
+  .lobby-topbar { flex-direction: column; align-items: center; display: flex; }
+  .team-selection { gap: 14px; }
+  .game-topbar { gap: 10px; }
+  .scores { gap: 10px; padding: 6px 10px; }
+  .score + .score { padding-left: 10px; }
+  .game-board { gap: 6px; }
+  .card { border-width: 2px; border-radius: 8px; padding: 4px; }
+}
+
+@media (max-width: 560px) {
+  #lobby-screen { padding: 26px 18px; }
+  .lobby-topbar { align-items: stretch; }
+  .brand-heading { gap: 10px; }
+  .brand-icon.gamepad { width: 58px; font-size: 2.8rem; }
+  .brand-heading p { font-size: .9rem; }
+  .players-list { min-width: 0; }
+  .team-selection { grid-template-columns: 1fr; }
+  .team-box, .neutral-team { min-height: auto; }
+  .lobby-actions { flex-direction: column; align-items: center; }
+
+  .game-brand-mark { width: 34px; height: 34px; font-size: 1.25rem; }
+  .game-brand-text strong { font-size: .95rem; }
+  .score-label { font-size: .58rem; }
+  .score-value { font-size: 1.2rem; }
+  .score-target { font-size: .68rem; }
+  .match-bar { padding: 8px 10px; border-radius: 16px; }
+  .clue-word { font-size: 1.05rem; }
+  .clue-spymaster { font-size: .65rem; }
+  .player-chip { font-size: .78rem; }
+  .action-panel { padding: 10px; }
+  .clue-form { flex-wrap: wrap; }
+  .clue-form input:first-child { width: 55%; }
+  .clue-form input:nth-child(2) { width: 25%; }
+  .clue-form button { width: 100%; }
+  .operative-actions { flex-direction: column; }
+  .selected-card { width: 100%; }
+  .card { font-size: .6rem; }
+  .game-actions button { padding: 13px 28px; }
+}

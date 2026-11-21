@@ -54,9 +54,10 @@ const giveClueBtn = document.getElementById('give-clue-btn');
 
 const verifyBtn = document.getElementById('verify-btn');
 const passBtn = document.getElementById('pass-btn');
-const guessInfo = document.getElementById('guess-info');
-const operativeInstructions = document.querySelector('.instructions');
+const selectedCard = document.getElementById('selected-card');
 const spymasterStatus = document.getElementById('spymaster-status');
+const operativeStatus = document.getElementById('operative-status');
+const observerStatus = document.getElementById('observer-status');
 
 const gameBoard = document.getElementById('game-board');
 const clueArea = document.getElementById('clue-area');
@@ -66,12 +67,18 @@ const clueSpymaster = document.getElementById('clue-spymaster');
 
 const spymasterControls = document.getElementById('spymaster-controls');
 const operativeControls = document.getElementById('operative-controls');
+const observerControls = document.getElementById('observer-controls');
+const clueForm = document.querySelector('.clue-form');
+const operativeActions = document.querySelector('.operative-actions');
+const matchBar = document.getElementById('match-bar');
 
 const teamIndicator = document.getElementById('turn-text');
 const turnDot = document.querySelector('.turn-dot');
 
 const redScoreEl = document.getElementById('red-score');
 const blueScoreEl = document.getElementById('blue-score');
+const redTargetEl = document.getElementById('red-target');
+const blueTargetEl = document.getElementById('blue-target');
 
 const gameoverModal = document.getElementById('gameover-modal');
 const gameoverTitle = document.getElementById('gameover-title');
@@ -191,9 +198,12 @@ function verifyCard() {
   socket.emit('verifyCard', { cardIndex: selectedCardIndex });
   selectedCardIndex = null;
   verifyBtn.disabled = true;
+  updateSelectedCard(currentState);
 }
 
 function passTurn() {
+  selectedCardIndex = null;
+  updateSelectedCard(currentState);
   socket.emit('passTurn');
 }
 
@@ -321,77 +331,99 @@ function renderLobby(state) {
   }
 }
 
+function getTeamName(team) {
+  return team === 'red' ? 'Vermelho' : 'Azul';
+}
+
+function getSpymasterName(state, team) {
+  const spymasterId = state.teams?.[team]?.spymaster;
+  return spymasterId ? state.players[spymasterId]?.nickname : null;
+}
+
+function updateSelectedCard(state) {
+  const card = state?.gameData?.cards?.[selectedCardIndex];
+  selectedCard.textContent = card ? `Selecionada: ${card.word}` : 'Nenhuma carta selecionada';
+  selectedCard.classList.toggle('has-card', Boolean(card));
+}
+
 function renderGame(state) {
   const myPlayer = state.players[socket.id];
-  
-  if (state.turn === 'red') {
-    turnDot.className = 'turn-dot red';
-    teamIndicator.textContent = 'Turno: Vermelho';
-  } else {
-    turnDot.className = 'turn-dot blue';
-    teamIndicator.textContent = 'Turno: Azul';
-  }
+  const turnTeamName = getTeamName(state.turn);
+
+  turnDot.className = `turn-dot ${state.turn}`;
+  teamIndicator.textContent = `Vez do ${turnTeamName}`;
+  matchBar.dataset.team = state.turn;
 
   if (myPlayer) {
-    const teamName = myPlayer.team === 'red' ? 'Vermelho' : myPlayer.team === 'blue' ? 'Azul' : 'Observador';
     const roleName = myPlayer.role === 'spymaster' ? 'Spymaster' : myPlayer.role === 'operative' ? 'Operativo' : 'Observador';
-    playerInfo.textContent = `${teamName} · ${myPlayer.nickname} · ${roleName}`;
-    playerInfo.className = `player-info player-${myPlayer.team}`;
+    playerInfo.textContent = `${myPlayer.nickname} · ${roleName}`;
+    playerInfo.dataset.team = myPlayer.team;
+    playerInfo.dataset.role = myPlayer.role;
+    playerInfo.title = `${myPlayer.team === 'neutral' ? 'Observador' : getTeamName(myPlayer.team)} · ${roleName}`;
     gameScreen.dataset.team = myPlayer.team;
   }
 
   redScoreEl.textContent = state.gameData.scores.red;
   blueScoreEl.textContent = state.gameData.scores.blue;
+  redTargetEl.textContent = `/ ${state.gameData.cards.filter(card => card.type === 'red').length}`;
+  blueTargetEl.textContent = `/ ${state.gameData.cards.filter(card => card.type === 'blue').length}`;
 
-  if (state.gameData.clue) {
-    clueWord.textContent = state.gameData.clue.word;
-    clueNumber.textContent = `: ${state.gameData.clue.number}`;
-    clueSpymaster.textContent = `Dica do Spymaster ${state.gameData.clue.spymaster}`;
+  const clue = state.gameData.clue;
+  clueArea.classList.toggle('active', Boolean(clue));
+
+  if (clue) {
+    clueWord.textContent = clue.word;
+    clueNumber.textContent = `· ${clue.number}`;
+    clueSpymaster.textContent = `por ${clue.spymaster}`;
   } else {
-    clueWord.textContent = 'Aguardando dica';
+    const spymasterName = getSpymasterName(state, state.turn);
+    clueWord.textContent = 'Aguardando';
     clueNumber.textContent = '';
-    clueSpymaster.textContent = `O Spymaster do Time ${state.turn === 'red' ? 'Vermelho' : 'Azul'} está preparando a dica.`;
+    clueSpymaster.textContent = spymasterName ? `Spymaster ${spymasterName}` : 'Aguardando Spymaster';
   }
 
   if (myPlayer) {
-    const turnTeamName = state.turn === 'red' ? 'Vermelho' : 'Azul';
     const isMyTeamTurn = state.turn === myPlayer.team;
-    const hasClue = Boolean(state.gameData.clue);
+    const hasClue = Boolean(clue);
     const gameIsActive = state.phase === 'playing';
+
+    spymasterControls.classList.toggle('hidden', myPlayer.role !== 'spymaster');
+    operativeControls.classList.toggle('hidden', myPlayer.role !== 'operative');
+    observerControls.classList.toggle('hidden', myPlayer.role === 'spymaster' || myPlayer.role === 'operative');
 
     if (myPlayer.role === 'spymaster') {
       const canGiveClue = gameIsActive && isMyTeamTurn && !hasClue;
-      spymasterControls.classList.remove('hidden');
-      operativeControls.classList.add('hidden');
+      clueForm.classList.toggle('hidden', !canGiveClue);
       clueInput.disabled = !canGiveClue;
       clueNumberInput.disabled = !canGiveClue;
       giveClueBtn.disabled = !canGiveClue;
       spymasterStatus.textContent = canGiveClue
-        ? 'Seu turno: envie uma dica para seu time.'
+        ? 'Sua vez: envie uma dica para o seu time.'
         : !gameIsActive
           ? 'A partida foi encerrada.'
           : !isMyTeamTurn
             ? `Aguarde o turno do Time ${turnTeamName}.`
-            : 'Sua dica está em jogo. Aguarde os Operativos.';
+            : 'Sua dica está em jogo — aguarde os Operativos.';
     } else if (myPlayer.role === 'operative') {
       const canGuess = gameIsActive && isMyTeamTurn && hasClue;
-      spymasterControls.classList.add('hidden');
-      operativeControls.classList.remove('hidden');
+
+      if (!canGuess) selectedCardIndex = null;
+
+      operativeActions.classList.toggle('hidden', !canGuess);
       verifyBtn.disabled = !canGuess || selectedCardIndex === null;
       passBtn.disabled = !canGuess;
-      operativeInstructions.textContent = canGuess
-        ? 'Seu turno: selecione uma carta e clique em Verificar.'
+      operativeStatus.textContent = canGuess
+        ? 'Sua vez: selecione uma carta e confirme.'
         : !gameIsActive
           ? 'A partida foi encerrada.'
           : !isMyTeamTurn
             ? `Aguarde o turno do Time ${turnTeamName}.`
             : 'Aguarde a dica do seu Spymaster.';
-      guessInfo.textContent = canGuess
-        ? `Dica ativa: ${state.gameData.clue.word} (${state.gameData.clue.number})`
-        : '';
+      updateSelectedCard(state);
     } else {
-      spymasterControls.classList.add('hidden');
-      operativeControls.classList.add('hidden');
+      observerStatus.textContent = gameIsActive
+        ? `Observando o Time ${turnTeamName}.`
+        : 'A partida foi encerrada.';
     }
   }
 
@@ -460,6 +492,7 @@ function renderBoard(state) {
       cardEl.addEventListener('click', () => {
         selectedCardIndex = index;
         verifyBtn.disabled = false;
+        updateSelectedCard(state);
         renderBoard(state);
       });
     } else if (!card.revealed && canMarkCard) {
