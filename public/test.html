@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simulação - Codenames</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      overflow: hidden;
+      color: #102d63;
+      font-family: 'Nunito Sans', 'Segoe UI', sans-serif;
+      background: #eef2fa;
+    }
+    .test-shell { height: 100vh; display: flex; flex-direction: column; }
+    .test-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px 18px;
+      padding: 10px 16px;
+      color: white;
+      background: linear-gradient(120deg, #0b3165, #1455a8);
+      box-shadow: 0 4px 14px rgba(10, 42, 92, .3);
+      z-index: 1;
+    }
+    .test-brand { display: flex; align-items: center; gap: 10px; margin-right: auto; }
+    .test-brand span {
+      display: grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      font-size: 1.35rem;
+      background: linear-gradient(135deg, #fa5a56, #067ce4);
+    }
+    .test-brand strong { display: block; font-size: 1rem; line-height: 1.1; }
+    .test-brand small { font-size: .72rem; opacity: .8; }
+    .test-actions, .test-views { display: flex; flex-wrap: wrap; gap: 6px; }
+    button {
+      padding: 7px 12px;
+      border: 0;
+      border-radius: 10px;
+      color: #0b3165;
+      background: #eaf0fb;
+      font: inherit;
+      font-size: .82rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform .15s, filter .15s;
+    }
+    button:hover { transform: translateY(-1px); filter: brightness(1.05); }
+    .test-actions button:first-child { color: white; background: linear-gradient(135deg, #5ac946, #178319); }
+    #new-game-btn { color: white; background: linear-gradient(135deg, #159de9, #073c99); }
+    #reset-btn { color: white; background: linear-gradient(135deg, #ef5350, #b71c1c); }
+    .test-views button.active { color: white; background: #0b3165; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .55); }
+    .test-grid {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      padding: 8px;
+    }
+    .test-grid.single { grid-template-columns: 1fr; grid-template-rows: 1fr; }
+    .test-frame {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+      border-radius: 12px;
+      background: white;
+      box-shadow: 0 4px 12px rgba(16, 45, 99, .18);
+    }
+    .test-frame.hidden { display: none; }
+    .frame-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 4px 10px;
+      font-size: .76rem;
+      background: #f7f9ff;
+      border-bottom: 1px solid #dbe2f0;
+    }
+    .frame-label strong { font-size: .85rem; }
+    .test-frame[data-team="red"] .frame-label strong { color: #d82026; }
+    .test-frame[data-team="blue"] .frame-label strong { color: #1767ce; }
+    .frame-label span { color: #536485; font-weight: 700; }
+    iframe { flex: 1; width: 100%; min-height: 0; border: 0; background: white; }
+    @media (max-width: 900px) {
+      .test-grid { grid-template-columns: 1fr; grid-template-rows: none; grid-auto-rows: minmax(420px, 1fr); overflow-y: auto; }
+      .test-grid.single { grid-template-rows: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="test-shell">
+    <header class="test-bar">
+      <div class="test-brand">
+        <span>♟</span>
+        <div>
+          <strong>Simulação</strong>
+          <small>4 jogadores em uma partida</small>
+        </div>
+      </div>
+
+      <div class="test-actions">
+        <button id="start-btn" type="button">▶ Iniciar partida</button>
+        <button id="new-game-btn" type="button">↻ Nova partida</button>
+        <button id="reload-btn" type="button">⟳ Recarregar</button>
+        <button id="reset-btn" type="button">✕ Resetar servidor</button>
+      </div>
+
+      <nav class="test-views" aria-label="Alternar jogador">
+        <button type="button" data-view="all" class="active">Todos</button>
+        <button type="button" data-view="T1s">T1s</button>
+        <button type="button" data-view="T1o">T1o</button>
+        <button type="button" data-view="T2s">T2s</button>
+        <button type="button" data-view="T2o">T2o</button>
+      </nav>
+    </header>
+
+    <main class="test-grid" id="test-grid">
+      <section class="test-frame" data-player="T1s" data-team="red">
+        <div class="frame-label"><strong>T1s</strong><span>Vermelho · Spymaster</span></div>
+        <iframe src="/?test=T1s,red,spymaster" title="T1s - Vermelho Spymaster"></iframe>
+      </section>
+      <section class="test-frame" data-player="T1o" data-team="red">
+        <div class="frame-label"><strong>T1o</strong><span>Vermelho · Operativo</span></div>
+        <iframe src="/?test=T1o,red,operative" title="T1o - Vermelho Operativo"></iframe>
+      </section>
+      <section class="test-frame" data-player="T2s" data-team="blue">
+        <div class="frame-label"><strong>T2s</strong><span>Azul · Spymaster</span></div>
+        <iframe src="/?test=T2s,blue,spymaster" title="T2s - Azul Spymaster"></iframe>
+      </section>
+      <section class="test-frame" data-player="T2o" data-team="blue">
+        <div class="frame-label"><strong>T2o</strong><span>Azul · Operativo</span></div>
+        <iframe src="/?test=T2o,blue,operative" title="T2o - Azul Operativo"></iframe>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const grid = document.getElementById('test-grid');
+    const frames = Array.from(document.querySelectorAll('.test-frame'));
+
+    function playerSocket(name) {
+      const frame = document.querySelector(`.test-frame[data-player="${name}"] iframe`);
+      try {
+        return frame.contentWindow.__codenames?.socket || null;
+      } catch {
+        return null;
+      }
+    }
+
+    function emitFor(name, event) {
+      const socket = playerSocket(name);
+      if (!socket) {
+        alert('Aguarde os jogadores carregarem.');
+        return;
+      }
+      socket.emit(event);
+    }
+
+    document.getElementById('start-btn').addEventListener('click', () => {
+      emitFor('T1s', 'startGame');
+    });
+
+    document.getElementById('new-game-btn').addEventListener('click', () => {
+      emitFor('T1s', 'newGame');
+    });
+
+    document.getElementById('reload-btn').addEventListener('click', () => {
+      window.location.reload();
+    });
+
+    document.getElementById('reset-btn').addEventListener('click', async () => {
+      if (!confirm('Isso encerra a partida e remove todos os jogadores. Continuar?')) return;
+
+      try {
+        await fetch('/test/reset', { method: 'POST' });
+      } catch (error) {
+        console.error(error);
+      }
+
+      window.location.reload();
+    });
+
+    document.querySelectorAll('[data-view]').forEach(button => {
+      button.addEventListener('click', () => {
+        const view = button.dataset.view;
+        document.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('active', b === button));
+        grid.classList.toggle('single', view !== 'all');
+        frames.forEach(frame => {
+          frame.classList.toggle('hidden', view !== 'all' && frame.dataset.player !== view);
+        });
+      });
+    });
+  </script>
+</body>
+</html>

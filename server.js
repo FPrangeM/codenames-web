@@ -11,7 +11,33 @@ const PORT = 3000;
 const RECONNECT_GRACE_MS = 2 * 60 * 1000;
 const reconnectTimers = new Map();
 
+if (process.env.NODE_ENV === 'production') {
+  app.get(['/test', '/test.html'], (req, res) => res.status(404).end());
+}
+
 app.use(express.static(path.join(__dirname, 'public')));
+
+if (process.env.NODE_ENV !== 'production') {
+  app.get('/test', (req, res) => {
+    res.sendFile(path.join(__dirname, 'public', 'test.html'));
+  });
+
+  app.post('/test/reset', (req, res) => {
+    reconnectTimers.forEach(timer => clearTimeout(timer));
+    reconnectTimers.clear();
+    gameState = {
+      phase: 'lobby',
+      players: {},
+      teams: {
+        red: { spymaster: null, operatives: [] },
+        blue: { spymaster: null, operatives: [] }
+      },
+      gameData: {}
+    };
+    broadcastGameState();
+    res.json({ ok: true });
+  });
+}
 
 let gameState = {
   phase: 'lobby',

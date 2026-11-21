@@ -61,6 +61,23 @@ O servidor estará disponível em:
 - Cartas marcadas pelo Spymaster recebem um alvo numerado e uma borda na cor do time, sem substituir a cor secreta da carta.
 - Cartas reveladas ficam visualmente inativas e recebem um indicador de confirmação. A última carta verificada recebe destaque temporário.
 
+### Simulação de testes
+
+Para validar as regras sem abrir várias abas e digitar apelidos, acesse:
+
+```
+http://localhost:3000/test
+```
+
+O painel cria quatro jogadores fixos em iframes independentes (`T1s`, `T1o`, `T2s`, `T2o`), já com time, função e prontidão definidos. Use as abas para alternar entre os jogadores ou ver todos ao mesmo tempo.
+
+- **Iniciar partida:** começa a partida quando os quatro estiverem prontos.
+- **Nova partida:** volta ao lobby preservando os jogadores; eles se reatribuem automaticamente.
+- **Recarregar:** recarrega o painel e os iframes.
+- **Resetar servidor:** limpa o estado do jogo e as sessões, removendo todos os jogadores.
+
+O painel e a rota de reset só existem fora de produção (`NODE_ENV !== 'production'`).
+
 ### Distribuição (25 cartas)
 - Time que começa: **9 palavras**
 - Outro time: **8 palavras**

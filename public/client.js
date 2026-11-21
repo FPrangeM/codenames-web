@@ -1,5 +1,15 @@
 const socket = io();
 
+const testConfig = (() => {
+  const raw = new URLSearchParams(window.location.search).get('test');
+  if (!raw) return null;
+  const [nickname, team, role] = raw.split(',').map(part => part?.trim());
+  if (!nickname || !team || !role) return null;
+  return { nickname, team, role };
+})();
+
+window.__codenames = { socket, testConfig };
+
 let myPlayerId = null;
 let selectedCardIndex = null;
 let currentState = null;
@@ -111,6 +121,42 @@ function joinGame() {
   socket.emit('joinGame', { nickname, sessionId: getSessionId(nickname) });
 }
 
+function joinTestPlayer() {
+  if (!testConfig) return;
+
+  sessionStorage.setItem(NICKNAME_KEY, testConfig.nickname);
+  socket.emit('joinGame', {
+    nickname: testConfig.nickname,
+    sessionId: getSessionId(testConfig.nickname)
+  });
+}
+
+function syncTestPlayer(state) {
+  if (!testConfig || state.phase !== 'lobby') return;
+
+  const player = state.players[socket.id];
+  if (!player) return;
+
+  const { team, role } = testConfig;
+  if (team === 'neutral') return;
+
+  const teamState = state.teams?.[team];
+  if (!teamState) return;
+
+  const inTeam = role === 'spymaster'
+    ? teamState.spymaster === socket.id
+    : teamState.operatives.includes(socket.id);
+
+  if (!inTeam) {
+    socket.emit('setTeam', { team, role });
+    return;
+  }
+
+  if (!player.ready) {
+    socket.emit('setReady', { ready: true });
+  }
+}
+
 function selectTeamRole(team, role) {
   socket.emit('setTeam', { team, role });
 }
@@ -157,6 +203,12 @@ function newGame() {
 
 socket.on('connect', () => {
   console.log('Connected to server');
+
+  if (testConfig) {
+    joinTestPlayer();
+    return;
+  }
+
   nicknameInput.value = sessionStorage.getItem(NICKNAME_KEY) || '';
   showScreen('login');
 });
@@ -170,6 +222,7 @@ socket.on('error', (message) => {
 
 socket.on('updateGameState', (state) => {
   currentState = state;
+  syncTestPlayer(state);
   render(state);
 });
 

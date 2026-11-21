@@ -24,7 +24,8 @@ pnpm start     # Iniciar servidor
 ├── server.js          # Servidor - contém lógica do jogo e estado global
 ├── public/
 │   ├── index.html     # Interface HTML
-│   ├── client.js      # Lógica客户端 ( Socket.IO client)
+│   ├── client.js      # Lógica cliente (Socket.IO client)
+│   ├── test.html      # Painel de simulação com 4 jogadores (dev)
 │   └── style.css      # Estilos
 ├── package.json
 ├── README.md
@@ -86,6 +87,13 @@ O servidor mantém um objeto `gameState` com:
 - Fundo diferenciado por time
 - "(você)" marcado para o jogador local
 - Info do jogador e faixa "SEU TIME" no topo durante o jogo
+
+## Simulação de Testes
+
+- `GET /test` (apenas fora de produção) serve `public/test.html` com quatro iframes: `T1s`, `T1o`, `T2s`, `T2o`.
+- Cada iframe usa `/?test=apelido,time,função`; `client.js` lê o parâmetro, faz auto-join, auto-`setTeam` e auto-ready.
+- O painel controla `startGame`/`newGame` pelo socket do iframe `T1s` e alterna entre visão geral e jogador individual.
+- `POST /test/reset` (apenas fora de produção) limpa `gameState` e os timers de reconexão.
 
 ## Palavras Disponíveis
 
