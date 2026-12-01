@@ -149,6 +149,14 @@ io.on('connection', (socket) => {
           gameState.teams.blue.operatives = gameState.teams.blue.operatives.filter(id => id !== socket.id);
         }
       }
+    } else if (player.role !== role) {
+      if (player.team === 'red') {
+        if (player.role === 'spymaster') gameState.teams.red.spymaster = null;
+        else if (player.role === 'operative') gameState.teams.red.operatives = gameState.teams.red.operatives.filter(id => id !== socket.id);
+      } else if (player.team === 'blue') {
+        if (player.role === 'spymaster') gameState.teams.blue.spymaster = null;
+        else if (player.role === 'operative') gameState.teams.blue.operatives = gameState.teams.blue.operatives.filter(id => id !== socket.id);
+      }
     }
 
     player.team = team;

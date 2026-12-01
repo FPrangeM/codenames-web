@@ -83,8 +83,6 @@ const blueTargetEl = document.getElementById('blue-target');
 const gameoverModal = document.getElementById('gameover-modal');
 const gameoverTitle = document.getElementById('gameover-title');
 const gameoverMessage = document.getElementById('gameover-message');
-const newGameBtn = document.getElementById('new-game-btn');
-const gameoverNewGameBtn = document.getElementById('gameover-new-game-btn');
 const playerInfo = document.getElementById('player-info');
 
 joinBtn.addEventListener('click', joinGame);
@@ -105,9 +103,6 @@ clueNumberInput.addEventListener('keypress', (e) => {
 
 verifyBtn.addEventListener('click', verifyCard);
 passBtn.addEventListener('click', passTurn);
-
-newGameBtn.addEventListener('click', newGame);
-gameoverNewGameBtn.addEventListener('click', newGame);
 
 document.querySelectorAll('.role-btn').forEach(btn => {
   btn.addEventListener('click', () => {
@@ -205,10 +200,6 @@ function passTurn() {
   selectedCardIndex = null;
   updateSelectedCard(currentState);
   socket.emit('passTurn');
-}
-
-function newGame() {
-  socket.emit('newGame');
 }
 
 socket.on('connect', () => {
@@ -429,12 +420,11 @@ function renderGame(state) {
 
   renderBoard(state);
 
-  if (state.phase === 'gameover') {
-    showGameOver(state);
-  } else {
-    gameoverModal.classList.add('hidden');
-    newGameBtn.classList.remove('hidden');
-  }
+   if (state.phase === 'gameover') {
+     showGameOver(state);
+   } else {
+     gameoverModal.classList.add('hidden');
+   }
 }
 
 function renderBoard(state) {
@@ -510,7 +500,6 @@ function renderBoard(state) {
 }
 
 function showGameOver(state) {
-  newGameBtn.classList.add('hidden');
   gameoverModal.classList.remove('hidden');
   
   if (state.winner === 'red') {
